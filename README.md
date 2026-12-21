@@ -3,7 +3,7 @@
 这是 **多平台运营工作台（小黄鱼运营）的前端静态资源** 镜像。
 纯 HTML / CSS / 原生 ES modules，没有构建步骤，也没有 npm 依赖。
 
-- 仓库：`Evolve-Gem/-`（个人仓库）
+- 仓库：`Evolve-Gem/Multi-platform`（曾用名 `Evolve-Gem/-`，GitHub 已迁移）
 - 快照时间：2026-12-21 17:10 CST
 - 来源：小黄鱼运营工作区 `workbench/static/`
 - 本仓库**只有前端**：后端 API、数据、任务状态、凭据、素材原图、视频、音频都不在这里。
