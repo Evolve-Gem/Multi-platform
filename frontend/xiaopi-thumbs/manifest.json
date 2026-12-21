@@ -1,0 +1,642 @@
+{
+ "version": 1,
+ "generated_at": "2026-12-21T15:36:15+08:00",
+ "generator": "workbench/scripts/build_xiaopi_thumbs.py",
+ "policy": {
+  "format": "webp",
+  "thumb_max": 480,
+  "preview_max": 1280,
+  "q_thumb_max": 240,
+  "q_preview_max": 640,
+  "thumb_quality": 80,
+  "preview_quality": 84,
+  "caching": "content-hash filenames; /static/xiaopi-thumbs/ served immutable 1 year"
+ },
+ "summary": {
+  "sources": 30,
+  "covers": 2,
+  "missing": [],
+  "source_bytes_total": 75989622,
+  "thumb_bytes_total": 608478,
+  "preview_bytes_total": 2867522,
+  "thumb_ratio": 0.00801
+ },
+ "avatar": {
+  "source_bytes": 5101366,
+  "source_sha256": "26ce2204e5e22f68012d70e1ca49e5d64e1ad78047626cbeda9c6c0dad947979",
+  "source_width": 1728,
+  "source_height": 2592,
+  "thumb": {
+   "url": "/static/xiaopi-thumbs/f037988bdc-t.webp",
+   "width": 320,
+   "height": 480,
+   "bytes": 16010
+  },
+  "preview": {
+   "url": "/static/xiaopi-thumbs/f037988bdc-p.webp",
+   "width": 853,
+   "height": 1280,
+   "bytes": 80482
+  }
+ },
+ "hero": {
+  "source_bytes": 2218574,
+  "source_sha256": "a2d344ef9005e3ad5e8747ced50705d6d0caf9fdae0cc07f7a1949b35348ce87",
+  "source_width": 1536,
+  "source_height": 2048,
+  "thumb": {
+   "url": "/static/xiaopi-thumbs/0c649958d8-t.webp",
+   "width": 360,
+   "height": 480,
+   "bytes": 13996
+  },
+  "preview": {
+   "url": "/static/xiaopi-thumbs/0c649958d8-p.webp",
+   "width": 960,
+   "height": 1280,
+   "bytes": 65812
+  }
+ },
+ "images": {
+  "assets/character/小π/小π_V1.0_正面标准_1728x2592.png": {
+   "source_bytes": 5101366,
+   "source_sha256": "26ce2204e5e22f68012d70e1ca49e5d64e1ad78047626cbeda9c6c0dad947979",
+   "source_width": 1728,
+   "source_height": 2592,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/f037988bdc-t.webp",
+    "width": 320,
+    "height": 480,
+    "bytes": 16010
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/f037988bdc-p.webp",
+    "width": 853,
+    "height": 1280,
+    "bytes": 80482
+   }
+  },
+  "assets/character/小π/小π_半身口播基准_大留白_1536x2048.png": {
+   "source_bytes": 2218574,
+   "source_sha256": "a2d344ef9005e3ad5e8747ced50705d6d0caf9fdae0cc07f7a1949b35348ce87",
+   "source_width": 1536,
+   "source_height": 2048,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/0c649958d8-t.webp",
+    "width": 360,
+    "height": 480,
+    "bytes": 13996
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/0c649958d8-p.webp",
+    "width": 960,
+    "height": 1280,
+    "bytes": 65812
+   }
+  },
+  "assets/character/小π/小π_V1.0_正面标准_透明底.png": {
+   "source_bytes": 3870347,
+   "source_sha256": "633cf4963d601ed8c62e543427c334cf4bf45ea94713ca8e4a4561a628d38afa",
+   "source_width": 1231,
+   "source_height": 2505,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/74cb6d630d-t.webp",
+    "width": 236,
+    "height": 480,
+    "bytes": 28134
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/74cb6d630d-p.webp",
+    "width": 629,
+    "height": 1280,
+    "bytes": 115774
+   }
+  },
+  "assets/character/小π/小π_面部特写基准_候选1.png": {
+   "source_bytes": 4138455,
+   "source_sha256": "fedcede8a0f083a29aea18b6331fd8bcb505cdf910cfc14fa6926965a691cfe3",
+   "source_width": 1536,
+   "source_height": 2048,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/ecc868b1f5-t.webp",
+    "width": 360,
+    "height": 480,
+    "bytes": 23032
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/ecc868b1f5-p.webp",
+    "width": 960,
+    "height": 1280,
+    "bytes": 98958
+   }
+  },
+  "assets/character/小π/小π_场景_小π实验室.png": {
+   "source_bytes": 4809729,
+   "source_sha256": "b16f5b90979f9cbf65585f81b1215dfdd30bb57b55d167b97196816a6387f8da",
+   "source_width": 2304,
+   "source_height": 1296,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/78c3d8bc75-t.webp",
+    "width": 480,
+    "height": 270,
+    "bytes": 30078
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/78c3d8bc75-p.webp",
+    "width": 1280,
+    "height": 720,
+    "bytes": 167322
+   }
+  },
+  "assets/character/小π/小π_场景_晶棱城.png": {
+   "source_bytes": 4867568,
+   "source_sha256": "9e531f2165259c6564fc2fb41c824ca0204ef026a98beed8f389d043c800a3c2",
+   "source_width": 2304,
+   "source_height": 1296,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/341c029bd6-t.webp",
+    "width": 480,
+    "height": 270,
+    "bytes": 28068
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/341c029bd6-p.webp",
+    "width": 1280,
+    "height": 720,
+    "bytes": 164040
+   }
+  },
+  "assets/character/小π/小π_场景_工程机桌面.png": {
+   "source_bytes": 4342797,
+   "source_sha256": "854ec75f1b68f21a383362a5ad434828ac8aae6e1c93a1a89a1eb041c170f345",
+   "source_width": 2304,
+   "source_height": 1296,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/a208f1d66f-t.webp",
+    "width": 480,
+    "height": 270,
+    "bytes": 24050
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/a208f1d66f-p.webp",
+    "width": 1280,
+    "height": 720,
+    "bytes": 117872
+   }
+  },
+  "assets/character/小π/Q版/Q版_开心.png": {
+   "source_bytes": 359186,
+   "source_sha256": "edc06ce077ac7a9d739e5a8b220407ca26d6aa3d15a39585684fa05b8c2a473d",
+   "source_width": 476,
+   "source_height": 640,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/f2b95e90a8-t.webp",
+    "width": 178,
+    "height": 240,
+    "bytes": 14634
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/f2b95e90a8-p.webp",
+    "width": 476,
+    "height": 640,
+    "bytes": 53626
+   }
+  },
+  "assets/character/小π/Q版/Q版_灵感.png": {
+   "source_bytes": 358155,
+   "source_sha256": "e9d08066432ea1c5b07d1d3f90c26956c67f29810632cd4625147d2bc5f77ab5",
+   "source_width": 476,
+   "source_height": 640,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/754d042d68-t.webp",
+    "width": 178,
+    "height": 240,
+    "bytes": 15088
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/754d042d68-p.webp",
+    "width": 476,
+    "height": 640,
+    "bytes": 54096
+   }
+  },
+  "assets/character/小π/Q版/Q版_听歌.png": {
+   "source_bytes": 349497,
+   "source_sha256": "ae5883eccd266830e6f3071beccad11f900a19424a01157876125e1ee63ab9a9",
+   "source_width": 495,
+   "source_height": 640,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/39d48d3e73-t.webp",
+    "width": 186,
+    "height": 240,
+    "bytes": 14826
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/39d48d3e73-p.webp",
+    "width": 495,
+    "height": 640,
+    "bytes": 52722
+   }
+  },
+  "assets/character/小π/Q版/Q版_撒娇.png": {
+   "source_bytes": 285047,
+   "source_sha256": "dabe5c3160db6a173dfbc02a0b6bb7a98bfe0eddbf27f44129ce34d70766907f",
+   "source_width": 640,
+   "source_height": 415,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/dcb48bc0b3-t.webp",
+    "width": 240,
+    "height": 156,
+    "bytes": 10566
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/dcb48bc0b3-p.webp",
+    "width": 640,
+    "height": 415,
+    "bytes": 36462
+   }
+  },
+  "assets/character/小π/Q版/Q版_拍照.png": {
+   "source_bytes": 483897,
+   "source_sha256": "5641972bd70e1e9c5bda4e6acc11a6cf1fa2b9d9835918c8b273cac4c4497d04",
+   "source_width": 637,
+   "source_height": 640,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/6761ef7e0a-t.webp",
+    "width": 239,
+    "height": 240,
+    "bytes": 17392
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/6761ef7e0a-p.webp",
+    "width": 637,
+    "height": 640,
+    "bytes": 62890
+   }
+  },
+  "assets/character/小π/Q版/Q版_开心_贴纸.png": {
+   "source_bytes": 360920,
+   "source_sha256": "bab87dda117537a9d2193f96b2ae8feb9ae1e1e0d16ab90b8e95f8bc70d7e659",
+   "source_width": 476,
+   "source_height": 640,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/52ce81157e-t.webp",
+    "width": 178,
+    "height": 240,
+    "bytes": 13904
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/52ce81157e-p.webp",
+    "width": 476,
+    "height": 640,
+    "bytes": 52556
+   }
+  },
+  "assets/character/小π/Q版/Q版_灵感_贴纸.png": {
+   "source_bytes": 360420,
+   "source_sha256": "9641576e42feab7577b7f3578ec98b92a24cc4f37f8382877780bc174d702520",
+   "source_width": 476,
+   "source_height": 640,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/d4b48e4bf1-t.webp",
+    "width": 178,
+    "height": 240,
+    "bytes": 14388
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/d4b48e4bf1-p.webp",
+    "width": 476,
+    "height": 640,
+    "bytes": 53544
+   }
+  },
+  "assets/character/小π/Q版/Q版_听歌_贴纸.png": {
+   "source_bytes": 351284,
+   "source_sha256": "330229d50ce6b49e7bb05dd3314ab6b6bc1256ce25d317cea5a5f7f49aa1985e",
+   "source_width": 495,
+   "source_height": 640,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/8e186559a0-t.webp",
+    "width": 186,
+    "height": 240,
+    "bytes": 14012
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/8e186559a0-p.webp",
+    "width": 495,
+    "height": 640,
+    "bytes": 52202
+   }
+  },
+  "assets/character/小π/Q版/Q版_撒娇_贴纸.png": {
+   "source_bytes": 286583,
+   "source_sha256": "9adacb41f84d1640881a01d20e10240cb6d31ec7bb02c439fdc7dc4fcb5fc6fa",
+   "source_width": 640,
+   "source_height": 415,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/ea79e5618f-t.webp",
+    "width": 240,
+    "height": 156,
+    "bytes": 10202
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/ea79e5618f-p.webp",
+    "width": 640,
+    "height": 415,
+    "bytes": 36924
+   }
+  },
+  "assets/character/小π/Q版/Q版_拍照_贴纸.png": {
+   "source_bytes": 486914,
+   "source_sha256": "f80aa1184af11cee8465633a9f70492ac647d64c56f5bfc6e9f5c755976f51d4",
+   "source_width": 637,
+   "source_height": 640,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/69ba447bc5-t.webp",
+    "width": 239,
+    "height": 240,
+    "bytes": 16876
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/69ba447bc5-p.webp",
+    "width": 637,
+    "height": 640,
+    "bytes": 61944
+   }
+  },
+  "assets/character/小π/Q版/小π_Q版角色设定_原图.webp": {
+   "source_bytes": 203664,
+   "source_sha256": "a353dd01fa73c0a5186379977d532b32b3488e29f3e285b9a6966b20e897437f",
+   "source_width": 1286,
+   "source_height": 1124,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/ea0c76d087-t.webp",
+    "width": 240,
+    "height": 210,
+    "bytes": 11552
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/ea0c76d087-p.webp",
+    "width": 640,
+    "height": 559,
+    "bytes": 57072
+   }
+  },
+  "assets/character/阿尔法/阿尔法_人物设定卡_2048x1151.jpg": {
+   "source_bytes": 318201,
+   "source_sha256": "45003360241f639ea6cc9060c1fc2403360d62f300e4dd027a9df78d3ace9f01",
+   "source_width": 2048,
+   "source_height": 1151,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/cb867a3095-t.webp",
+    "width": 480,
+    "height": 270,
+    "bytes": 17746
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/cb867a3095-p.webp",
+    "width": 1280,
+    "height": 719,
+    "bytes": 90388
+   }
+  },
+  "assets/character/阿尔法/阿尔法_头像微笑_200x205.jpg": {
+   "source_bytes": 16151,
+   "source_sha256": "90e05dd967ea3f390b879a03bce2fbb544104f174baa53454319d3c65ecbe2cb",
+   "source_width": 200,
+   "source_height": 205,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/fd18f8f085-t.webp",
+    "width": 200,
+    "height": 205,
+    "bytes": 7624
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/fd18f8f085-p.webp",
+    "width": 200,
+    "height": 205,
+    "bytes": 8726
+   }
+  },
+  "assets/character/贝塔/贝塔_正面站立.png": {
+   "source_bytes": 3785084,
+   "source_sha256": "e47840a7a6bb875b06bfb65cc099480f01522588a77887f31afb1e1e4112f5c1",
+   "source_width": 2048,
+   "source_height": 2048,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/964b857e32-t.webp",
+    "width": 480,
+    "height": 480,
+    "bytes": 19796
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/964b857e32-p.webp",
+    "width": 1280,
+    "height": 1280,
+    "bytes": 100734
+   }
+  },
+  "assets/character/贝塔/贝塔_正面微笑.png": {
+   "source_bytes": 4157378,
+   "source_sha256": "fae60f98e1d7f4e3f6580edea68e41b35bab69a22d9f68fb4c56a474db0c5672",
+   "source_width": 2048,
+   "source_height": 2048,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/3de8169bf8-t.webp",
+    "width": 480,
+    "height": 480,
+    "bytes": 18972
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/3de8169bf8-p.webp",
+    "width": 1280,
+    "height": 1280,
+    "bytes": 92866
+   }
+  },
+  "assets/character/贝塔/贝塔_侧面.png": {
+   "source_bytes": 4049402,
+   "source_sha256": "99012e3bd2a1fc96893be07559f944250a558bc7aa6b57e9c6a3e4aeb93cb99e",
+   "source_width": 2048,
+   "source_height": 2048,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/e4a4d9804c-t.webp",
+    "width": 480,
+    "height": 480,
+    "bytes": 18776
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/e4a4d9804c-p.webp",
+    "width": 1280,
+    "height": 1280,
+    "bytes": 96588
+   }
+  },
+  "assets/character/贝塔/贝塔_背面.png": {
+   "source_bytes": 4083440,
+   "source_sha256": "1c313398ed509021b708d9d82c2456e66ae0c65ae082b266d0ad8664fa0701e6",
+   "source_width": 2048,
+   "source_height": 2048,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/2527732a94-t.webp",
+    "width": 480,
+    "height": 480,
+    "bytes": 17398
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/2527732a94-p.webp",
+    "width": 1280,
+    "height": 1280,
+    "bytes": 100950
+   }
+  },
+  "assets/character/贝塔/贝塔_开心挥手.png": {
+   "source_bytes": 3770270,
+   "source_sha256": "db07baed1fddfefe071433e7695c93d2bdcec5419e451e3c691b51f62b6cc437",
+   "source_width": 2048,
+   "source_height": 2048,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/a8b1fc1fc7-t.webp",
+    "width": 480,
+    "height": 480,
+    "bytes": 16836
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/a8b1fc1fc7-p.webp",
+    "width": 1280,
+    "height": 1280,
+    "bytes": 92088
+   }
+  },
+  "assets/character/贝塔/贝塔_惊讶举手.png": {
+   "source_bytes": 4039192,
+   "source_sha256": "9a27c29122ca1ee52bb2d2be125b41c20c50adacbcb1f7209bb67aa3ba15f589",
+   "source_width": 2048,
+   "source_height": 2048,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/887acf30a2-t.webp",
+    "width": 480,
+    "height": 480,
+    "bytes": 19272
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/887acf30a2-p.webp",
+    "width": 1280,
+    "height": 1280,
+    "bytes": 103724
+   }
+  },
+  "assets/character/贝塔/贝塔_趴地打盹.png": {
+   "source_bytes": 3750982,
+   "source_sha256": "651c28ed0595f193ffdb037831030d52b545b60a25c652bd58ef2589dcb7171e",
+   "source_width": 2048,
+   "source_height": 2048,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/56c76b4405-t.webp",
+    "width": 480,
+    "height": 480,
+    "bytes": 15950
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/56c76b4405-p.webp",
+    "width": 1280,
+    "height": 1280,
+    "bytes": 93212
+   }
+  },
+  "assets/character/贝塔/贝塔_受伤委屈.png": {
+   "source_bytes": 3926940,
+   "source_sha256": "e059e627756c35670c1e864da0b8514d1a26aaf86f9188ba715582d565189f5f",
+   "source_width": 2048,
+   "source_height": 2048,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/84fe2d0a76-t.webp",
+    "width": 480,
+    "height": 480,
+    "bytes": 18004
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/84fe2d0a76-p.webp",
+    "width": 1280,
+    "height": 1280,
+    "bytes": 102438
+   }
+  },
+  "assets/character/贝塔/贝塔_侦查拆机.png": {
+   "source_bytes": 4583710,
+   "source_sha256": "426d346c82b84e5be94a4b80c1d660ffd7601352ea0b2bc1750586a2f7414461",
+   "source_width": 2048,
+   "source_height": 2048,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/f0cd61256a-t.webp",
+    "width": 480,
+    "height": 480,
+    "bytes": 28722
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/f0cd61256a-p.webp",
+    "width": 1280,
+    "height": 1280,
+    "bytes": 142336
+   }
+  },
+  "assets/character/贝塔/贝塔_和_小π_Bug现场.png": {
+   "source_bytes": 4956489,
+   "source_sha256": "f2fdc23cc37cf3ef26cde6ce2f5166fa8fedf2607118364cac32a0531b974865",
+   "source_width": 2048,
+   "source_height": 2048,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/dd33ace826-t.webp",
+    "width": 480,
+    "height": 480,
+    "bytes": 35766
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/dd33ace826-p.webp",
+    "width": 1280,
+    "height": 1280,
+    "bytes": 183070
+   }
+  }
+ },
+ "covers": {
+  "20261217-102300-xiaopi": {
+   "source": "workbench/runtime/xiaopi/videos/20261217-102300-xiaopi/cover.jpg",
+   "source_bytes": 691435,
+   "source_sha256": "0dcb943fcdd41610b54e8db15451949f8f13fb2b7e76e831cdb33a39994323ce",
+   "source_width": 1920,
+   "source_height": 1080,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/1bc0ef9f1b-t.webp",
+    "width": 480,
+    "height": 270,
+    "bytes": 28178
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/1bc0ef9f1b-p.webp",
+    "width": 1280,
+    "height": 720,
+    "bytes": 141712
+   }
+  },
+  "20261217-1100-xiaopi-v2": {
+   "source": "workbench/runtime/xiaopi/videos/20261217-1100-xiaopi-v2/cover.jpg",
+   "source_bytes": 626545,
+   "source_sha256": "bf1ad10f6a71a6ae35b33e874759695fb49a95cfce3419c3261b39df02a15e96",
+   "source_width": 1920,
+   "source_height": 1080,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/c85c8ee9c1-t.webp",
+    "width": 480,
+    "height": 270,
+    "bytes": 28630
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/c85c8ee9c1-p.webp",
+    "width": 1280,
+    "height": 720,
+    "bytes": 134392
+   }
+  }
+ }
+}

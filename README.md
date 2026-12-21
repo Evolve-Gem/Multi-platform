@@ -1,0 +1,66 @@
+# 多平台运营工作台 · 前端
+
+这是 **多平台运营工作台（小黄鱼运营）的前端静态资源** 镜像。
+纯 HTML / CSS / 原生 ES modules，没有构建步骤，也没有 npm 依赖。
+
+- 仓库：`Evolve-Gem/-`（个人仓库）
+- 快照时间：2026-12-21 17:10 CST
+- 来源：小黄鱼运营工作区 `workbench/static/`
+- 本仓库**只有前端**：后端 API、数据、任务状态、凭据、素材原图、视频、音频都不在这里。
+
+## 目录
+
+```text
+frontend/
+├── index.html                    # 工作台单页入口
+├── assets/
+│   ├── app.css                   # 全部样式
+│   └── js/
+│       ├── app.js                # 路由 + 页面调度（含 B站 / 小红书 / 公共资源 / 电商视频运营 入口）
+│       ├── core.js               # 基础工具 / 图标 / API 调用
+│       ├── frames.js             # 分镜/画面查看辅助
+│       └── views/                # 各页面视图（overview / xhs / bili / assets / tasks 等）
+├── gallery-modules/
+│   └── param-compare/            # 可嵌入的参数对比模块
+└── xiaopi-thumbs/                # 小π / 阿尔法 / 贝塔角色资产的 WebP 缩略图 + manifest.json
+```
+
+## 怎么运行 / 部署
+
+这些文件原来由运营后端挂在站点的 `/static/` 路径下：
+
+```html
+<link rel="stylesheet" href="/static/assets/app.css">
+<script type="module" src="/static/assets/js/app.js"></script>
+```
+
+- **把 `frontend/` 的内容原样放到服务器/本地后端的 `workbench/static/` 下**，并保持 URL 仍是 `/static/...`。
+- 页面依赖同源的 `/api/wb/*`、`/api/xhs/*` 等后端接口；本仓库不包含后端，所以单开这个仓库的 `index.html` 不会有真实数据。
+- 不要为了“让 GitHub Pages 能打开”改 `/static/...` 的绝对路径——以线上部署为准。
+- 本地报错空页面时，先确认后端服务在跑、本地代理里 `/static/` 指向本目录。
+
+## 当前包含的页面入口
+
+- `#/overview` 运营总览
+- `#/xhs/compare` 参数对比制作 / `#/xhs/video` 图文视频制作
+- `#/bili/ip` 虚拟 IP 管理（小π × 阿尔法 × 贝塔 V3.0）
+- `#/bili/topics` 内容规划 / `#/bili/video` 视频制作 / `#/bili/records` 运营记录
+- `#/resources/assets` 素材与声音资产 / `#/resources/tasks` 任务记录
+- `#/ecommerce` 电商视频运营（iframe 指向同源 `/ecommerce/?embed=1`）
+
+## 协作 / 同步前必读
+
+- **这是多人共用前端**：`app.js` 同时包含 B站、小红书、公共资源，以及 **曹鼎轩负责的「电商视频运营」入口**（`res-ecommerce` / `case 'ecommerce'` / `电商视频运营`）。改 `app.js` 前必须确认这些路由还在。
+- **不要把整个 `frontend/` 或 `assets/js/` 覆盖上传**。在来源工作区里改哪个文件就只同步哪个文件；先和服务器/本仓库对比，服务器（或本仓库）更新时先拉回来合并，不能拿旧本地覆盖。
+- 上传时排除 macOS 系统脏文件：`._*`、`.DS_Store`、`__pycache__`、`*.pyc`。
+- 发布/覆盖前先备份与记录校验和；不要覆盖线上审核状态（不是本仓库的内容）。
+- 改完前端后，验收除了小π/B站页面，**至少点一下「电商视频运营」入口**。
+
+详细来源项目约定：`AGENTS.md`（本仓库）和来源工作区 `AGENTS.md`。
+
+## 本仓库内容基线
+
+- `frontend/` = 来源 `workbench/static/` 当前快照（同一份文件，85 个文件）。
+- 包含小π × 阿尔法 × 贝塔 V3.0 的 IP 页内容（30 个角色资产缩略图、5 份人格摘要、三人组卡片）。
+- 不包含：`workbench/app` 后端、`workbench/runtime` 任务/审核状态、`assets` 原图、视频/音频、任何 API Key / Cookie / Token / `.env` 或本机密钥。
+- `MANIFEST.sha256` 是 `frontend/` 每个文件的 SHA256，方便核对。

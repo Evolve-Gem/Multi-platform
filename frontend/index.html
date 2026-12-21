@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="多平台运营工作台：小红书图文视频、B站运营（小π）与公共资源的一站式入口">
+  <title>多平台运营工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f7a66'/%3E%3Cpath d='M8 12.2 16 8l8 4.2-8 4.2-8-4.2Z' fill='%23fff'/%3E%3Cpath d='m8 17 8 4.2 8-4.2M8 21.4l8 4.2 8-4.2' fill='none' stroke='%23fff' stroke-opacity='.62' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/assets/app.css">
+</head>
+<body>
+  <!-- 图标精灵：全部内联，不依赖外链字体或 CDN -->
+  <svg class="wb-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="wb-i-overview" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></symbol>
+    <symbol id="wb-i-compare" viewBox="0 0 24 24"><rect x="3" y="4.5" width="7" height="15" rx="2"/><rect x="14" y="4.5" width="7" height="15" rx="2"/><path d="M10 12h4"/></symbol>
+    <symbol id="wb-i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="12.5" height="14" rx="2.6"/><path d="m15.5 10.2 5.5-3.2v10l-5.5-3.2z"/></symbol>
+    <symbol id="wb-i-ip" viewBox="0 0 24 24"><circle cx="11.2" cy="8.2" r="3.6"/><path d="M4.6 20c.7-3.4 3.2-5.4 6.6-5.4 1.2 0 2.4.3 3.4.8"/><path d="m18.6 3.2.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></symbol>
+    <symbol id="wb-i-topics" viewBox="0 0 24 24"><path d="M9 18.2h6M10 21h4M12 3a6.1 6.1 0 0 0-4 10.7c.6.5 1 1.3 1 2.1v.4h6v-.4c0-.8.4-1.6 1-2.1A6.1 6.1 0 0 0 12 3Z"/></symbol>
+    <symbol id="wb-i-records" viewBox="0 0 24 24"><path d="M4 6.2h16M4 11.7h9.5M4 17.2h6"/><circle cx="17.2" cy="17" r="3.3"/><path d="M17.2 15.4V17l1.1.8"/></symbol>
+    <symbol id="wb-i-gallery" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.6"/><circle cx="8.3" cy="9.3" r="1.6"/><path d="m21 15.2-4.6-4.6L7.4 20"/></symbol>
+    <symbol id="wb-i-models" viewBox="0 0 24 24"><rect x="6.6" y="2.6" width="10.8" height="18.8" rx="2.6"/><path d="M10.7 18.4h2.6M9.5 6.2h5"/></symbol>
+    <symbol id="wb-i-assets" viewBox="0 0 24 24"><rect x="9" y="2.8" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.2M8.6 21.2h6.8"/></symbol>
+    <symbol id="wb-i-tasks" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8.2h6M9 12.2h6"/></symbol>
+    <symbol id="wb-i-refresh" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.8 3.6v5.2h-5.2"/></symbol>
+    <symbol id="wb-i-arrow-right" viewBox="0 0 24 24"><path d="M4.5 12h15M13.2 5.6 19.6 12l-6.4 6.4"/></symbol>
+    <symbol id="wb-i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8.4 7H17v8.6"/></symbol>
+    <symbol id="wb-i-external" viewBox="0 0 24 24"><path d="M13.6 4.2h6.2v6.2M19.8 4.2 11 13M18 13.8v4.8a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 18.6V7.4A1.4 1.4 0 0 1 5.4 6h4.8"/></symbol>
+    <symbol id="wb-i-check" viewBox="0 0 24 24"><path d="m4.6 12.6 4.8 4.8L19.6 6.8"/></symbol>
+    <symbol id="wb-i-alert" viewBox="0 0 24 24"><path d="M12 3.2 2.9 19.4a1 1 0 0 0 .9 1.5h16.4a1 1 0 0 0 .9-1.5L12 3.2Z"/><path d="M12 9.4v4.8M12 17.4v.2"/></symbol>
+    <symbol id="wb-i-x" viewBox="0 0 24 24"><path d="m5.4 5.4 13.2 13.2M18.6 5.4 5.4 18.6"/></symbol>
+    <symbol id="wb-i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2v5l3.2 1.9"/></symbol>
+    <symbol id="wb-i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.8"/><path d="m20 20-3.6-3.6"/></symbol>
+    <symbol id="wb-i-download" viewBox="0 0 24 24"><path d="M12 3.6v11.6M7.4 10.8 12 15.4l4.6-4.6M4.6 20.2h14.8"/></symbol>
+    <symbol id="wb-i-play" viewBox="0 0 24 24"><path d="M7.4 4.8v14.4L19.4 12 7.4 4.8Z"/></symbol>
+    <symbol id="wb-i-icon-play-fill" viewBox="0 0 24 24"><path d="M7.4 4.8v14.4L19.4 12 7.4 4.8Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="wb-i-chevron-down" viewBox="0 0 24 24"><path d="m5.4 9 6.6 6.6L18.6 9"/></symbol>
+    <symbol id="wb-i-chevron-left" viewBox="0 0 24 24"><path d="M15 5.2 8.2 12l6.8 6.8"/></symbol>
+    <symbol id="wb-i-chevron-right" viewBox="0 0 24 24"><path d="m9 5.2 6.8 6.8L9 18.8"/></symbol>
+    <symbol id="wb-i-plus" viewBox="0 0 24 24"><path d="M12 4.8v14.4M4.8 12h14.4"/></symbol>
+    <symbol id="wb-i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.2M12 7.5v.2"/></symbol>
+    <symbol id="wb-i-shield" viewBox="0 0 24 24"><path d="M12 3 4.6 5.9v5.5c0 4.2 3 7.8 7.4 9.4 4.4-1.6 7.4-5.2 7.4-9.4V5.9L12 3Z"/><path d="m8.7 11.9 2.3 2.3 4.3-4.6"/></symbol>
+    <symbol id="wb-i-wallet" viewBox="0 0 24 24"><rect x="3" y="5.6" width="18" height="14" rx="2.8"/><path d="M3 9.8h18M16.2 14.8h2.1"/></symbol>
+    <symbol id="wb-i-filter" viewBox="0 0 24 24"><path d="M4 5.2h16l-6.2 7.2v5.2l-3.6 1.8v-7L4 5.2Z"/></symbol>
+    <symbol id="wb-i-spark" viewBox="0 0 24 24"><path d="m12 3 1.9 5.3L19.2 10l-5.3 1.7L12 17l-1.9-5.3L4.8 10l5.3-1.7L12 3Z"/></symbol>
+    <symbol id="wb-i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.6"/><path d="M7.2 4v16M16.8 4v16M3 9h4.2M3 15h4.2M16.8 9H21M16.8 15H21"/></symbol>
+    <symbol id="wb-i-volume" viewBox="0 0 24 24"><path d="M4 9.4h3.4L12 5.8v12.4L7.4 14.6H4z"/><path d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.6 7.6 0 0 1 0 10.8"/></symbol>
+    <symbol id="wb-i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6"/><path d="M5 20.2c.7-3.5 3.4-5.5 7-5.5s6.3 2 7 5.5"/></symbol>
+    <symbol id="wb-i-doc" viewBox="0 0 24 24"><path d="M6.2 3h7.6l4.2 4.2v13.6H6.2z"/><path d="M13.8 3v4.2H18M9 11.2h6M9 15.2h6"/></symbol>
+    <symbol id="wb-i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="wb-i-layers" viewBox="0 0 24 24"><path d="m12 3.4 8.8 4.8L12 13 3.2 8.2 12 3.4Z"/><path d="m3.2 12.4 8.8 4.8 8.8-4.8M3.2 16.4l8.8 4.8 8.8-4.8"/></symbol>
+    <symbol id="wb-i-folder" viewBox="0 0 24 24"><path d="M3.2 6.6a1.6 1.6 0 0 1 1.6-1.6h4.4l2 2.4h8a1.6 1.6 0 0 1 1.6 1.6v8.8a1.6 1.6 0 0 1-1.6 1.6H4.8a1.6 1.6 0 0 1-1.6-1.6z"/></symbol>
+  </svg>
+
+  <div class="wb-app">
+    <div class="wb-nav-backdrop" id="wbNavBackdrop" hidden></div>
+
+    <aside class="wb-sidebar" id="wbSidebar" aria-label="主导航">
+      <a class="wb-brand" href="#/overview" aria-label="多平台运营工作台 · 运营总览">
+        <span class="wb-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="34" height="34"><defs><linearGradient id="wbBrandGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#27b394"/><stop offset="1" stop-color="#0b6a59"/></linearGradient></defs><rect width="32" height="32" rx="9.5" fill="url(#wbBrandGrad)"/><path d="M8 12.2 16 8l8 4.2-8 4.2-8-4.2Z" fill="#fff"/><path d="m8 17 8 4.2 8-4.2M8 21.4l8 4.2 8-4.2" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="wb-brand-text">
+          <strong>多平台运营工作台</strong>
+          <span>MULTI-PLATFORM OPS</span>
+        </span>
+      </a>
+
+      <nav class="wb-nav" aria-label="功能导航">
+        <div class="wb-nav-group">
+          <div class="wb-nav-label">总览</div>
+          <a class="wb-nav-item" data-nav="overview" href="#/overview"><svg class="wb-ico"><use href="#wb-i-overview"></use></svg><span>运营总览</span></a>
+        </div>
+        <div class="wb-nav-group">
+          <div class="wb-nav-label">小红书运营</div>
+          <a class="wb-nav-item" data-nav="xhs-compare" href="#/xhs/compare"><svg class="wb-ico"><use href="#wb-i-compare"></use></svg><span>参数对比制作</span></a>
+          <a class="wb-nav-item" data-nav="xhs-video" href="#/xhs/video"><svg class="wb-ico"><use href="#wb-i-video"></use></svg><span>图文视频制作</span></a>
+        </div>
+        <div class="wb-nav-group">
+          <div class="wb-nav-label">B站运营</div>
+          <a class="wb-nav-item" data-nav="bili-ip" href="#/bili/ip"><svg class="wb-ico"><use href="#wb-i-ip"></use></svg><span>虚拟 IP 管理</span></a>
+          <a class="wb-nav-item" data-nav="bili-topics" href="#/bili/topics"><svg class="wb-ico"><use href="#wb-i-topics"></use></svg><span>内容规划</span></a>
+          <a class="wb-nav-item" data-nav="bili-video" href="#/bili/video"><svg class="wb-ico"><use href="#wb-i-film"></use></svg><span>视频制作</span></a>
+          <a class="wb-nav-item" data-nav="bili-records" href="#/bili/records"><svg class="wb-ico"><use href="#wb-i-records"></use></svg><span>运营记录</span></a>
+        </div>
+        <div class="wb-nav-group">
+          <div class="wb-nav-label">公共资源</div>
+          <a class="wb-nav-item" data-nav="res-assets" href="#/resources/assets"><svg class="wb-ico"><use href="#wb-i-assets"></use></svg><span>素材与声音资产</span></a>
+          <a class="wb-nav-item" data-nav="res-tasks" href="#/resources/tasks"><svg class="wb-ico"><use href="#wb-i-tasks"></use></svg><span>任务记录</span></a>
+        </div>
+      </nav>
+
+      <div class="wb-side-foot">
+        <div class="wb-side-status" id="wbSideStatus">
+          <span class="wb-dot wb-dot--muted" id="wbSideDot"></span>
+          <span id="wbSideStatusText">正在检查服务…</span>
+        </div>
+        <div class="wb-side-meta">V1.0 · 本机工作台 · 小π B站运营</div>
+        <div class="wb-side-meta wb-side-dim">不自动发布 · 审核只写工作台账本</div>
+      </div>
+    </aside>
+
+    <div class="wb-shell">
+      <header class="wb-topbar" id="wbTopbar">
+        <button class="wb-menu-btn" id="wbMenuBtn" type="button" aria-label="打开导航" aria-controls="wbSidebar" aria-expanded="false">
+          <svg class="wb-ico"><use href="#wb-i-menu"></use></svg>
+        </button>
+        <div class="wb-topbar-title">
+          <div class="wb-crumb" id="wbCrumb">工作台 / 运营总览</div>
+          <div class="wb-title-row">
+            <h1 class="wb-page-title" id="wbPageTitle">运营总览</h1>
+            <p class="wb-page-sub" id="wbPageSub">跨平台任务、审核与来源一屏掌握</p>
+          </div>
+        </div>
+        <div class="wb-topbar-actions">
+          <span class="wb-updated" id="wbUpdated"></span>
+          <button class="wb-btn wb-btn--ghost wb-btn--sm" id="wbRefreshBtn" type="button" title="刷新当前页面数据">
+            <svg class="wb-ico"><use href="#wb-i-refresh"></use></svg><span>刷新</span>
+          </button>
+          <div class="wb-health" id="wbHealth">
+            <button class="wb-health-btn" id="wbHealthBtn" type="button" aria-haspopup="true" aria-expanded="false" title="查看各数据源状态">
+              <span class="wb-dot wb-dot--muted" id="wbHealthDot"></span>
+              <span class="wb-health-text" id="wbHealthText">检查服务</span>
+              <svg class="wb-ico wb-ico--sm"><use href="#wb-i-chevron-down"></use></svg>
+            </button>
+            <div class="wb-health-pop" id="wbHealthPop" hidden role="dialog" aria-label="服务状态"></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="wb-content" id="wbContent">
+        <div class="wb-view" id="wbView"></div>
+        <section class="wb-module-host" id="hostCompare" hidden aria-label="参数对比制作"></section>
+        <section class="wb-module-host" id="hostBiliIp" hidden aria-label="虚拟 IP 管理"></section>
+        <div class="wb-legacy-tabs" id="wbLegacyTabs" hidden></div>
+        <div class="wb-legacy-root" id="wbLegacyRoot" hidden></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="wbOverlayRoot"></div>
+  <div class="wb-toasts" id="wbToasts" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div style="padding:40px;font-family:sans-serif">多平台运营工作台需要启用 JavaScript 才能使用。</div>
+  </noscript>
+  <script type="module" src="/static/assets/js/app.js"></script>
+</body>
+</html>
