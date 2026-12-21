@@ -64,3 +64,9 @@ frontend/
 - 包含小π × 阿尔法 × 贝塔 V3.0 的 IP 页内容（30 个角色资产缩略图、5 份人格摘要、三人组卡片）。
 - 不包含：`workbench/app` 后端、`workbench/runtime` 任务/审核状态、`assets` 原图、视频/音频、任何 API Key / Cookie / Token / `.env` 或本机密钥。
 - `MANIFEST.sha256` 是 `frontend/` 每个文件的 SHA256，方便核对。
+
+
+## 分支
+
+- 我们的工作分支：**`CZQ-分支`**。`main` 是基线，`c-d-x` 是曹鼎轩的分支。
+- 每次改前端前：先 `git fetch origin --prune`，把 `origin/main` 合并进 `CZQ-分支`，再提交、推送到 `origin/CZQ-分支`。不要直接改 main，不要 force push。
