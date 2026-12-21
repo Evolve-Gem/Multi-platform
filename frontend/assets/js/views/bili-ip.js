@@ -150,11 +150,13 @@ function profileHtml(p) {
       </section>
 
       <section class="wb-dossier-card" style="grid-column:1/-1">
-        <h3>${icon('volume')} 声音卡 <span class="wb-badge wb-badge--muted">主口播 + Q版内心OS 分轨</span></h3>
+        <h3>${icon('volume')} 声音卡 <span class="wb-badge wb-badge--muted">三路已定 · Q版内心OS 旧版待重配</span></h3>
         ${p.voice_status_note ? `<div class="wb-voice-status" style="margin-top:0">${icon('info')}<span>${esc(p.voice_status_note)}</span></div>` : ''}
         <div class="wb-voice-grid2">
-          <div>${voiceCard(p.voice, '旧版主口播', '这是 2026-12-17 旧设定的俏皮女声 3.0；2026-12-21 新设定已改口径，候选中，尚未换卡。')}</div>
-          <div>${voiceCard(p.voice_os, '旧版Q版内心OS', '旧版内心 OS 卡（俏皮女声 3.0 / 1.28）；新声线另行确认，确认前不改。')}</div>
+          <div>${voiceCard(p.voice, '小π主口播 · 终选', '业务确认（2026-12-21）：F5 活力小满 3.0 · 古灵精怪 · 1.1×。')}</div>
+          <div>${voiceCard(p.voice_alpha, '阿尔法 · 终选', '业务确认（2026-12-21）：第2轮 M3 悠悠君子 3.0（青年音，speed 1.0）。')}</div>
+          <div>${voiceCard(p.voice_beta, '贝塔 · 终选', '业务确认（2026-12-21）：E1 圆润小水滴（电子音；不会说话，只用四种拟声）。')}</div>
+          <div>${voiceCard(p.voice_os, '旧版Q版内心OS · 待重配', '旧版内心 OS（俏皮女声 3.0 / 1.28）；新主口播改定后，Q版 OS 尚未业务确认重配。')}</div>
         </div>
       </section>
 
