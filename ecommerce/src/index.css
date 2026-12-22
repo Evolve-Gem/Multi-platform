@@ -1,0 +1,466 @@
+/* stylelint-disable */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 电商视频运营工具 · 对齐多平台运营工作台配色（暖灰纸面 + 翡翠绿） */
+
+@layer base {
+  :root {
+    --radius: 0.75rem;
+
+    /* 工作台：--wb-bg #f2f4f1 / --wb-ink #14211e / --wb-accent #0f7a66 */
+    --background: 100 11% 95%;
+    --foreground: 165 22% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 165 22% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 165 22% 10%;
+
+    /* 主色：翡翠绿 #0f7a66 */
+    --primary: 168 78% 27%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 150 20% 94%;
+    --secondary-foreground: 165 22% 10%;
+
+    --muted: 140 14% 93%;
+    --muted-foreground: 162 10% 33%;
+
+    --accent: 156 40% 93%;
+    --accent-foreground: 168 78% 22%;
+
+    --destructive: 6 55% 44%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 168 78% 27%;
+    --warning: 38 82% 33%;
+    --info: 168 78% 27%;
+
+    --border: 150 14% 90%;
+    --input: 150 14% 90%;
+    --ring: 168 78% 27%;
+
+    --chart-1: 168 78% 27%;
+    --chart-2: 162 10% 33%;
+    --chart-3: 38 82% 33%;
+    --chart-4: 217 58% 48%;
+    --chart-5: 150 14% 70%;
+
+    /* 工作台侧栏深色：--wb-side #0d1a18 */
+    --sidebar-background: 168 33% 7%;
+    --sidebar-foreground: 156 30% 92%;
+    --sidebar-primary: 168 78% 35%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 168 28% 12%;
+    --sidebar-accent-foreground: 156 30% 92%;
+    --sidebar-border: 168 20% 14%;
+    --sidebar-ring: 168 78% 35%;
+
+    --shadow-card: 0 1px 2px rgba(16, 38, 32, 0.04), 0 10px 28px -20px rgba(16, 38, 32, 0.18);
+    --shadow-hover: 0 1px 2px rgba(16, 38, 32, 0.06), 0 16px 40px -20px rgba(16, 38, 32, 0.22);
+    --shadow-md: 0 1px 2px rgba(16, 38, 32, 0.04), 0 10px 28px -20px rgba(16, 38, 32, 0.18);
+    --shadow-deep: 0 20px 60px -20px rgba(9, 30, 25, 0.32);
+
+    /* 兼容旧变量名 */
+    --gradient-aurora: hsl(210 18% 62%);
+    --gradient-primary: hsl(210 18% 62%);
+    --gradient-background: hsl(30 20% 95%);
+    --gradient-card: hsl(36 33% 97%);
+    --gradient-border: hsl(33 11% 89%);
+    --gradient-blue: hsl(210 18% 62%);
+
+    /* ── 莫兰迪专属色 ─────────────────────────────────────── */
+    --morandi-blue: 210 18% 62%;      /* #8B9DAF */
+    --morandi-pink: 0 22% 70%;        /* #C4A4A4 */
+    --morandi-green: 89 16% 61%;      /* #9CAF88 */
+    --morandi-purple: 265 9% 65%;     /* #A49CAF */
+    --morandi-beige: 30 17% 66%;      /* #B8A99A */
+  }
+
+  /* 深色模式（保留备用） */
+  .dark {
+    --background: 30 8% 12%;
+    --foreground: 33 14% 88%;
+    --card: 30 8% 16%;
+    --card-foreground: 33 14% 88%;
+    --popover: 30 8% 14%;
+    --popover-foreground: 33 14% 88%;
+    --primary: 210 18% 58%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 30 8% 20%;
+    --secondary-foreground: 33 14% 80%;
+    --muted: 30 8% 18%;
+    --muted-foreground: 0 0% 55%;
+    --accent: 265 9% 22%;
+    --accent-foreground: 265 9% 72%;
+    --destructive: 0 60% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 89 16% 55%;
+    --warning: 0 22% 65%;
+    --info: 210 18% 58%;
+    --border: 30 8% 22%;
+    --input: 30 8% 20%;
+    --ring: 210 18% 58%;
+    --chart-1: 210 18% 60%;
+    --chart-2: 89 16% 58%;
+    --chart-3: 0 22% 67%;
+    --chart-4: 265 9% 62%;
+    --chart-5: 30 17% 62%;
+    --sidebar-background: 30 8% 10%;
+    --sidebar-foreground: 33 14% 82%;
+    --sidebar-primary: 210 18% 58%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 30 8% 18%;
+    --sidebar-accent-foreground: 33 14% 75%;
+    --sidebar-border: 30 8% 20%;
+    --sidebar-ring: 210 18% 58%;
+    --shadow-card: 0 1px 3px rgba(0,0,0,0.25), 0 1px 2px rgba(0,0,0,0.15);
+    --shadow-hover: 0 4px 12px rgba(0,0,0,0.35);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.28);
+    --shadow-deep: 0 8px 24px rgba(0,0,0,0.38);
+    --gradient-aurora: hsl(210 18% 58%);
+    --gradient-primary: hsl(210 18% 58%);
+    --gradient-background: hsl(30 8% 12%);
+    --gradient-card: hsl(30 8% 16%);
+    --gradient-border: hsl(30 8% 22%);
+    --gradient-blue: hsl(210 18% 58%);
+    --morandi-blue: 210 18% 58%;
+    --morandi-pink: 0 22% 65%;
+    --morandi-green: 89 16% 55%;
+    --morandi-purple: 265 9% 60%;
+    --morandi-beige: 30 17% 60%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    background-color: hsl(var(--background));
+    min-height: 100vh;
+  }
+
+  /* 工作台 iframe 嵌入：撑满父级高度，避免双滚动条 */
+  html.ecom-embed,
+  html.ecom-embed body,
+  html.ecom-embed #root {
+    height: 100%;
+    min-height: 0;
+  }
+  html.ecom-embed body {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* 全局滚动条 - 莫兰迪柔和风 */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+  *::-webkit-scrollbar { width: 5px; background: transparent; }
+  *::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 3px; }
+  *::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary) / 0.5); }
+}
+
+@layer utilities {
+  /* ─── 主色文字 ─────────────────────────────────────────── */
+  .gradient-text      { color: hsl(var(--primary)); }
+  .gradient-text-blue { color: hsl(var(--primary)); }
+
+  /* ─── 阴影工具 ─────────────────────────────────────────── */
+  .card-shadow       { box-shadow: var(--shadow-card); }
+  .card-hover-shadow { box-shadow: var(--shadow-hover); }
+  .glow-primary      { box-shadow: none; }
+  .glow-success      { box-shadow: none; }
+  .glow-info         { box-shadow: none; }
+
+  /* ─── 主按钮（莫兰迪灰蓝纯色） ─────────────────────────── */
+  .btn-primary {
+    background: hsl(var(--primary));
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    box-shadow: 0 2px 6px hsl(var(--primary) / 0.20);
+  }
+  .btn-primary:hover {
+    background: hsl(210 18% 54%);   /* #7A8C9E */
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px hsl(var(--primary) / 0.25);
+  }
+  .btn-primary:active  { transform: scale(0.98); }
+  .btn-primary:disabled {
+    background: hsl(var(--muted));
+    color: hsl(var(--muted-foreground));
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* 旧命名兼容 → 统一使用莫兰迪灰蓝 */
+  .btn-gradient {
+    background: hsl(var(--primary));
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-weight: 500;
+    transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    box-shadow: 0 2px 6px hsl(var(--primary) / 0.20);
+  }
+  .btn-gradient:hover {
+    background: hsl(210 18% 54%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px hsl(var(--primary) / 0.25);
+  }
+  .btn-gradient:active { transform: scale(0.98); }
+
+  .btn-dark {
+    background: hsl(var(--primary));
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-weight: 500;
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+  .btn-dark:hover  { background: hsl(210 18% 54%); transform: translateY(-1px); }
+  .btn-dark:active { transform: scale(0.98); }
+
+  /* ─── 卡片（莫兰迪暖白） ────────────────────────────────── */
+  .card-clean {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: 12px;
+    box-shadow: var(--shadow-card);
+  }
+  .card-dark            { @apply card-clean; }
+  .card-glow-border {
+    background: hsl(var(--card));
+    border-radius: 12px;
+    border: 1px solid hsl(var(--border));
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .card-glow-border:hover {
+    border-color: hsl(var(--primary) / 0.40);
+    box-shadow: var(--shadow-hover);
+  }
+  .card-gradient-border {
+    background: hsl(var(--card));
+    border-radius: 12px;
+    border: 1px solid hsl(var(--border));
+  }
+
+  /* ─── 悬浮卡片动效 ──────────────────────────────────────── */
+  .card-lift {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .card-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+  }
+
+  /* ─── 导航（莫兰迪暖白半透明） ─────────────────────────── */
+  .glass-dark {
+    background: rgba(245, 243, 240, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .glass {
+    background: rgba(250, 249, 247, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  /* ─── 步骤编号 ──────────────────────────────────────────── */
+  .step-badge {
+    background: hsl(var(--primary));
+    color: white;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .step-badge-lg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    background: hsl(var(--primary) / 0.12);
+    color: hsl(var(--primary));
+    border: 1px solid hsl(var(--primary) / 0.22);
+    flex-shrink: 0;
+  }
+
+  /* ─── 徽章系（莫兰迪低饱和） ─────────────────────────────
+     badge-success → 莫兰迪灰绿   badge-primary/info → 莫兰迪灰蓝
+     badge-gold    → 莫兰迪米灰   badge-secondary → 米灰          */
+  .badge-primary {
+    background: hsl(var(--morandi-blue) / 0.12);
+    color: hsl(210 18% 42%);
+    border: 1px solid hsl(var(--morandi-blue) / 0.28);
+  }
+  .badge-secondary {
+    background: hsl(var(--muted));
+    color: hsl(var(--muted-foreground));
+    border: 1px solid hsl(var(--border));
+  }
+  .badge-info {
+    background: hsl(var(--morandi-blue) / 0.12);
+    color: hsl(210 18% 42%);
+    border: 1px solid hsl(var(--morandi-blue) / 0.28);
+  }
+  .badge-success {
+    background: hsl(var(--morandi-green) / 0.15);
+    color: hsl(89 20% 38%);
+    border: 1px solid hsl(var(--morandi-green) / 0.30);
+  }
+  .badge-gold {
+    background: hsl(var(--morandi-beige) / 0.15);
+    color: hsl(30 20% 44%);
+    border: 1px solid hsl(var(--morandi-beige) / 0.30);
+  }
+
+  /* ─── 输入框聚焦 ────────────────────────────────────────── */
+  .input-clean {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: 10px;
+    color: hsl(var(--foreground));
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .input-clean:focus {
+    outline: none;
+    border-color: hsl(var(--primary) / 0.55);
+    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.10);
+  }
+  .input-dark { @apply input-clean; }
+  .input-dark:focus {
+    outline: none;
+    border-color: hsl(var(--primary) / 0.55);
+    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.10);
+  }
+
+  /* ─── 进度条（莫兰迪灰蓝纯色） ─────────────────────────── */
+  .progress-gradient [role="progressbar"] > div,
+  .progress-gradient > div {
+    background: hsl(var(--primary)) !important;
+  }
+
+  /* ─── shimmer 骨架屏 ─────────────────────────────────────── */
+  .skeleton-shimmer {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--muted)) 0%,
+      hsl(var(--border)) 40%,
+      hsl(var(--muted)) 80%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.8s linear infinite;
+  }
+
+  /* ─── 旧渐变背景兼容（→ 莫兰迪灰蓝纯色） ──────────────── */
+  .bg-gradient-hero    { background: hsl(var(--primary)); }
+  .bg-gradient-primary { background: hsl(var(--primary)); }
+  .bg-gradient-aurora  { background: hsl(var(--primary)); }
+
+  /* ─── 内联编辑器 placeholder ─────────────────────────────── */
+  .inline-editor:empty::before {
+    content: attr(data-placeholder);
+    color: hsl(var(--muted-foreground));
+    pointer-events: none;
+    position: absolute;
+    top: 0.5rem;
+    left: 0.75rem;
+    right: 2.5rem;
+    white-space: pre-wrap;
+  }
+
+  /* ─── 几何装饰 ──────────────────────────────────────────── */
+  .geo-circle {
+    border-radius: 9999px;
+    position: absolute;
+    pointer-events: none;
+    opacity: 0.05;
+  }
+
+  /* ─── 页面淡入 ──────────────────────────────────────────── */
+  .page-enter {
+    animation: fade-up 0.3s ease-out both;
+  }
+
+  /* ─── 分割线 ────────────────────────────────────────────── */
+  .divider-glow {
+    border: none;
+    height: 1px;
+    background: hsl(var(--border));
+  }
+
+  /* ─── 内容区微妙高亮 ─────────────────────────────────────── */
+  .highlight-row:hover {
+    background: hsl(var(--primary) / 0.05);
+  }
+
+  /* ─── 字符间距 ──────────────────────────────────────────── */
+  .track-widest { letter-spacing: 0.12em; }
+
+  /* ─── 卡片悬浮 ──────────────────────────────────────────── */
+  .mag-card-hover {
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  .mag-card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+    border-color: hsl(var(--primary) / 0.30);
+  }
+
+  /* ─── 分隔线标题 ─────────────────────────────────────────── */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .section-divider::before,
+  .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: hsl(var(--border));
+  }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: .5; }
+}

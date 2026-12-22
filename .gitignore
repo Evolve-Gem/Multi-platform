@@ -5,3 +5,18 @@ __pycache__/
 .env
 *.pem
 key*.json
+
+# ecommerce app secrets / local
+ecommerce/.env
+ecommerce/.env.*
+!ecommerce/.env.example
+ecommerce/secrets/
+ecommerce/jimeng-workspaces/
+ecommerce/node_modules/
+ecommerce/dist/
+ecommerce/supabase/.env.local
+ecommerce/supabase/functions/.env
+**/deepseek.env
+.DS_Store
+
+ecommerce/supabase/.temp/

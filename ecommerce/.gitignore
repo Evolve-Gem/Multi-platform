@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+supabase/.env.local
+supabase/functions/.env
+.DS_Store
+*.log
+_export_meta.json

@@ -48,6 +48,12 @@ frontend/
 - `#/resources/assets` 素材与声音资产 / `#/resources/tasks` 任务记录
 - `#/ecommerce` 电商视频运营（iframe 指向同源 `/ecommerce/?embed=1`）
 
+## 电商视频工具源码
+
+- 目录：`ecommerce/` —— 曹鼎轩负责的电商视频运营 / 即梦短剧前端与相关脚本（Vite 应用源码备份，防止被整仓覆盖丢失）。
+- **不含** `.env`、密钥、`node_modules`、`dist`、工作区缓存；部署仍以线上 `/ecommerce/` 为准。
+- 改工作台壳请继续只动 `frontend/`；改电商工具请动 `ecommerce/`，两边不要互相整目录覆盖。
+
 ## 协作 / 同步前必读
 
 - **这是多人共用前端**：`app.js` 同时包含 B站、小红书、公共资源，以及 **曹鼎轩负责的「电商视频运营」入口**（`res-ecommerce` / `case 'ecommerce'` / `电商视频运营`）。改 `app.js` 前必须确认这些路由还在。

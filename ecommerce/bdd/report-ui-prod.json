@@ -1,0 +1,98 @@
+{
+  "total": 9,
+  "pass": 4,
+  "fail": 1,
+  "skip": 4,
+  "results": [
+    {
+      "id": "UI-AUTH-01",
+      "name": "未登录访问 /ecommerce 应进入登录态或壳登录",
+      "status": "PASS",
+      "evidence": {
+        "url1": "https://ahui.47.95.20.94.sslip.io/auth/login",
+        "hasLogin": true,
+        "hasFree": false,
+        "preview": "多平台运营工作台\nMULTI-PLATFORM OPS\n多平台运营工作台\n使用飞书登录"
+      },
+      "at": "2026-12-21T07:26:23.691Z"
+    },
+    {
+      "id": "UI-LOGIN-01",
+      "name": "登录页可见飞书登录入口",
+      "status": "PASS",
+      "evidence": {
+        "urlL": "https://ahui.47.95.20.94.sslip.io/auth/login",
+        "loginBtn": true,
+        "preview": "多平台运营工作台\nMULTI-PLATFORM OPS\n多平台运营工作台\n使用飞书登录"
+      },
+      "at": "2026-12-21T07:26:25.849Z"
+    },
+    {
+      "id": "UI-CB-01",
+      "name": "回调页可打开(不拒绝连接)",
+      "status": "PASS",
+      "evidence": {
+        "urlC": "https://ahui.47.95.20.94.sslip.io/ecommerce/auth/feishu/callback"
+      },
+      "at": "2026-12-21T07:26:27.715Z"
+    },
+    {
+      "id": "UI-JIMENG-01",
+      "name": "生产不应出现即梦功能页",
+      "status": "PASS",
+      "evidence": {
+        "urlJ": "https://ahui.47.95.20.94.sslip.io/auth/login",
+        "jimengUi": false,
+        "preview": "多平台运营工作台\nMULTI-PLATFORM OPS\n多平台运营工作台\n使用飞书登录"
+      },
+      "at": "2026-12-21T07:26:29.923Z"
+    },
+    {
+      "id": "UI-WB-01",
+      "name": "工作台电商入口存在 ecommerce iframe",
+      "status": "FAIL",
+      "evidence": {
+        "url": "https://ahui.47.95.20.94.sslip.io/auth/login#/resources/ecommerce",
+        "title": "多平台运营工作台 · 飞书登录",
+        "iframes": [],
+        "text": "多平台运营工作台\nMULTI-PLATFORM OPS\n多平台运营工作台\n使用飞书登录"
+      },
+      "at": "2026-12-21T07:26:33.577Z"
+    },
+    {
+      "id": "UI-FREE-01",
+      "name": "已登录可见自由创作（本机会话未登录则记 SKIP 转人工）",
+      "status": "SKIP",
+      "evidence": {
+        "url": "https://ahui.47.95.20.94.sslip.io/auth/login",
+        "hasGenerate": false,
+        "hasModels": false,
+        "hasHistoryNav": false,
+        "hasLoginAsk": true,
+        "sample": "多平台运营工作台\nMULTI-PLATFORM OPS\n多平台运营工作台\n使用飞书登录"
+      },
+      "at": "2026-12-21T07:26:36.210Z"
+    },
+    {
+      "id": "UI-FREE-02",
+      "name": "空提示词禁止生成",
+      "status": "SKIP",
+      "evidence": "需登录会话",
+      "at": "2026-12-21T07:26:36.210Z"
+    },
+    {
+      "id": "UI-HIST-01",
+      "name": "可进入历史记录页",
+      "status": "SKIP",
+      "evidence": "需登录会话",
+      "at": "2026-12-21T07:26:36.210Z"
+    },
+    {
+      "id": "UI-HIST-02",
+      "name": "历史可回自由创作",
+      "status": "SKIP",
+      "evidence": "需登录会话",
+      "at": "2026-12-21T07:26:36.210Z"
+    }
+  ]
+}
