@@ -6,7 +6,7 @@ d34ef97965d26aa90d92162353481fee6420608500ca7b4831c1077f10ab1436  ./assets/js/vi
 886f78c4a1f261bf124c20a9c7a809361f0895ecbf116d146583f6196f996c64  ./assets/js/views/bili-ip.js
 80c93809d3c05ef625980dd2de0e5e02ecff7d037fd982fc18fc9da696e9b10a  ./assets/js/views/bili-plan.js
 15521f22c8786f70fd446174dec6a77da15cf9f66240dad588bf65dae7ea6d82  ./assets/js/views/bili-records.js
-c0f68e2478f25a643d780230270d23f97d836b358a6c2b537316bb13cd91ca5f  ./assets/js/views/bili-video.js
+7d330bcf2ca017cc9b372df75e054ab7d0eb1e5970eb398432005efa9daa2960  ./assets/js/views/bili-video.js
 7e4f29b15d9c6b970ff6d407ce5b717a31c4412254028b8053f38d6d8aaecec9  ./assets/js/views/char-ui.js
 a285c89cadd9c45653968bdb341962291dbc4d3b07b174f295c92a034f53410e  ./assets/js/views/compare.js
 29430d1a6c4b0e8e0ae6be0a60647c11a0f7b7feaad889dfed369ce3ed929623  ./assets/js/views/overview.js
@@ -26,6 +26,8 @@ c6ac522e17a11811e21eff3be8f2fd838bede4be5a312c0ef4ac622e8b654313  ./xiaopi-thumb
 de725d1a3ffe4cc40392cbf58dbed04941d2ec1785d1f1ad67361e8a66318258  ./xiaopi-thumbs/1bc0ef9f1b-t.webp
 e4af1b427cc57dc06c006106addc9887b505a88988228d403864e178a01e8724  ./xiaopi-thumbs/1ed8550ac8-p.webp
 7a01f37ca9c0b8e20c057bf093061b7b3241d2756767c9f72baaad56643f94bf  ./xiaopi-thumbs/1ed8550ac8-t.webp
+22c6a4ae980065bd916bcabc81450cac1becbdb3f118d03301e8a0bc0283bc58  ./xiaopi-thumbs/2484545131-p.webp
+4e97620666cf3879bec1ecfee4a82e240c2f1687518f263ef697531ef056b190  ./xiaopi-thumbs/2484545131-t.webp
 d362f3a80da647e75a7f1ca119098e6a259b0b56839a409695928fd5400a4257  ./xiaopi-thumbs/2527732a94-p.webp
 58e7897c84afed42700c16eb7e13978488f39a5771284e304cfde34999eb37df  ./xiaopi-thumbs/2527732a94-t.webp
 4fd4904b3ee3019009ce68e96cdddde83f162631faaad018fff3c6d059a9a2ea  ./xiaopi-thumbs/341c029bd6-p.webp
@@ -104,4 +106,4 @@ e3b54e645b4d8176de0cd4ebd80f75ce3facb0079f8a7a5929605b7eb2752993  ./xiaopi-thumb
 8d305e515f2639cc2f82e658bbdaf860072921b5382603e27fcea357f53dfb95  ./xiaopi-thumbs/f0cd61256a-t.webp
 9e7f310a0185793b37497d82f88f6e6ec2ea1bdbec54c19be9ca6e4ed9abb7db  ./xiaopi-thumbs/f2b95e90a8-p.webp
 f0a9a9119ae37e7afc8f32605d9a0ee50e8fdd690ea5fc9ea83e5da4e830bcb7  ./xiaopi-thumbs/f2b95e90a8-t.webp
-4c7f8c2c02801e9ae748b04fc4fc91f48cbb72a6c17b1dc2b87043f154cca541  ./xiaopi-thumbs/manifest.json
+91ee1f1a8e0230c00ef64f5b673b73c976b03e221ece4ed3e4724a83861b81db  ./xiaopi-thumbs/manifest.json

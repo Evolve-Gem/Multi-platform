@@ -105,9 +105,9 @@ function listHtml(items) {
   return `<div class="wb-bili-video">
     <div class="wb-sc-hero wb-card" style="margin-bottom:12px">
       <div>
-        <div class="wb-sc-kicker">${icon('film')} B站运营 · 小π作品 · 动画升级版 · 视频制作与审核</div>
-        <h2 class="wb-sc-title">小π · 出道 PV 动画升级版（含 Q 版内心 OS）</h2>
-        <p class="wb-sc-sub">小π 自 2026-12-17 起作为 B站数字形象；2026-12-21 启用三人组最终设定（拍拍实验室 / PAIPAI 集团 / 星站 B 区）。当前展示的 V2 是旧世界观资产，新设定后需重做，未发布。</p>
+        <div class="wb-sc-kicker">${icon('film')} B站运营 · 小π第一期 · 视频制作与审核</div>
+        <h2 class="wb-sc-title">小π · 第一期出道视频 · 三人组新设定</h2>
+        <p class="wb-sc-sub">小π 自 2026-12-17 起作为 B站数字形象；2026-12-21 启用三人组最终设定（拍拍实验室 / PAIPAI 集团 / 星站 B 区）。2026-12-22 已上线《拆得开，装不回》第 001 期（小π × 阿尔法 × 贝塔；新终选三路声音 + 新 Q 版哥哥）。旧 V2 仍保留为历史，未发布。</p>
       </div>
       <div class="wb-sc-hero-actions"><a class="wb-btn wb-btn--ghost wb-btn--sm" href="#/bili/ip">${icon('ip')} 小π档案 / Q版</a></div>
     </div>

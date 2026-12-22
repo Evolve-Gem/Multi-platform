@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated_at": "2026-12-22T09:30:29+08:00",
+ "generated_at": "2026-12-22T09:57:01+08:00",
  "generator": "workbench/scripts/build_xiaopi_thumbs.py",
  "policy": {
   "format": "webp",
@@ -14,12 +14,12 @@
  },
  "summary": {
   "sources": 41,
-  "covers": 2,
+  "covers": 3,
   "missing": [],
-  "source_bytes_total": 78917992,
-  "thumb_bytes_total": 702206,
-  "preview_bytes_total": 3196014,
-  "thumb_ratio": 0.0089
+  "source_bytes_total": 79558874,
+  "thumb_bytes_total": 729164,
+  "preview_bytes_total": 3321086,
+  "thumb_ratio": 0.00917
  },
  "avatar": {
   "source_bytes": 5101366,
@@ -834,6 +834,25 @@
     "width": 1280,
     "height": 720,
     "bytes": 134392
+   }
+  },
+  "20261222-0940-xiaopi-v3": {
+   "source": "workbench/runtime/xiaopi/videos/20261222-0940-xiaopi-v3/cover.jpg",
+   "source_bytes": 640882,
+   "source_sha256": "e539551da435d645555dd0f057e524704ecabc0df2de3d0825f108f546c3c32e",
+   "source_width": 1920,
+   "source_height": 1080,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/2484545131-t.webp",
+    "width": 480,
+    "height": 270,
+    "bytes": 26958
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/2484545131-p.webp",
+    "width": 1280,
+    "height": 720,
+    "bytes": 125072
    }
   }
  }
