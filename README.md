@@ -61,7 +61,7 @@ frontend/
 ## 本仓库内容基线
 
 - `frontend/` = 来源 `workbench/static/` 当前快照（同一份文件，85 个文件）。
-- 包含小π × 阿尔法 × 贝塔 V3.0 的 IP 页内容（30 个角色资产缩略图、5 份人格摘要、三人组卡片）。
+- 包含小π × 阿尔法 × 贝塔 V3.0 的 IP 页内容（41 个角色资产缩略图（含 2026-12-22 新 Q版阿尔法）、5 份人格摘要、三人组卡片）。
 - 不包含：`workbench/app` 后端、`workbench/runtime` 任务/审核状态、`assets` 原图、视频/音频、任何 API Key / Cookie / Token / `.env` 或本机密钥。
 - `MANIFEST.sha256` 是 `frontend/` 每个文件的 SHA256，方便核对。
 
@@ -70,3 +70,8 @@ frontend/
 
 - 我们的工作分支：**`CZQ-分支`**。`main` 是基线，`c-d-x` 是曹鼎轩的分支。
 - 每次改前端前：先 `git fetch origin --prune`，把 `origin/main` 合并进 `CZQ-分支`，再提交、推送到 `origin/CZQ-分支`。不要直接改 main，不要 force push。
+
+## 2026-12-22 · Q版阿尔法
+
+- 新增：工作台 `assets/character/阿尔法/Q版/` 5 姿态透明+白边贴纸、冷酷大图、新头像、原设定图（**资产原图不入本前端代码仓库**；本仓库只带对应的 `frontend/xiaopi-thumbs/` 缩略图）。
+- 旧阿尔法微笑头像与带旧字设定卡仅归档（`runs/20261222-alpha-q-version/旧版_设定卡与头像/`），不进入工作台；其它旧资产保留。

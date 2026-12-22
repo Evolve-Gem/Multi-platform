@@ -15,6 +15,11 @@ function qImg(p, pose) {
   return list.find((a) => a.label === `Q版小π · ${pose}`) || null;
 }
 
+function qAlphaImg(p, pose) {
+  const list = Array.isArray(p.assets) ? p.assets : [];
+  return list.find((a) => a.group === 'Q版阿尔法' && a.label === `Q版阿尔法 · ${pose}`) || null;
+}
+
 function castHtml(p) {
   const cast = (Array.isArray(p.cast) ? p.cast : []).filter((c) => c && c.key && c.key !== 'xiaopi');
   if (!cast.length) return '';
@@ -35,7 +40,7 @@ function castHtml(p) {
         </div>
       </article>`).join('')}
     </div>
-    <p class="wb-review-hint">2026-12-21 按飞书最终文档更新；哥哥/贝塔的视觉与声音业务确认前不进成片。</p>
+    <p class="wb-review-hint">2026-12-21 按飞书最终文档更新，三路声音业务已确认；2026-12-22 加入阿尔法 Q 版新形象（新头像），过期的旧设定卡/旧头像已归档。</p>
   </section>`;
 }
 
@@ -101,12 +106,14 @@ function profileHtml(p) {
   const q = Array.isArray(p.q_assets) ? p.q_assets : [];
   const qPoseNames = ['开心', '灵感', '听歌', '撒娇', '拍照'];
   const qPoses = qPoseNames.map((n) => ({ pose: n, asset: qImg(p, n) })).filter((x) => x.asset);
+  const qAlphaPoseNames = ['常态', '侧目', '思考', '抱臂', '坐下'];
+  const qAlphaPoses = qAlphaPoseNames.map((n) => ({ pose: n, asset: qAlphaImg(p, n) })).filter((x) => x.asset);
   const ledgerCount = (p.review_ledger && p.review_ledger.count) || 0;
   const personaFiles = Array.isArray(p.persona_files) ? p.persona_files : [];
   const factChips = [facts.age, facts.birthday, facts.mbti, facts.school, facts.home, facts.identity].filter(Boolean);
   return `<div class="wb-dossier" style="--char:${esc(p.color || '#1B6EF3')};--char-soft:rgba(27,110,243,.12);--char-line:rgba(27,110,243,.38)">
     <div class="wb-ip-top">
-      <p><strong>小π</strong> 自 2026-12-17 起作为 B站数字形象运营；<b>2026-12-21 启用三人组最终设定</b>：小π × 阿尔法 × 贝塔。实验室定名 <strong>拍拍实验室</strong>；世界观改为 PAIPAI 集团 / 晶棱城 / 星站 B 区。旧版形象、视频保留作历史，不混进新内容。</p>
+      <p><strong>小π</strong> 自 2026-12-17 起作为 B站数字形象运营；<b>2026-12-21 启用三人组最终设定</b>：小π × 阿尔法 × 贝塔。实验室定名 <strong>拍拍实验室</strong>；世界观改为 PAIPAI 集团 / 晶棱城 / 星站 B 区。2026-12-22 加入 <b>Q版阿尔法</b>；过期旧设定卡/旧头像已归档，旧视频保留作历史，不混进新内容。</p>
       <span class="wb-badge wb-badge--jade">${icon('shield')} B站数字形象 · 三人组</span>
     </div>
     <div class="wb-dossier-hero">
@@ -118,7 +125,7 @@ function profileHtml(p) {
         <div class="wb-dossier-stats">
           <span class="wb-char-stat"><b>${esc(p.stats && p.stats.videos != null ? p.stats.videos : 0)}</b><span>B站作品</span></span>
           <span class="wb-char-stat"><b>${esc(p.stats && p.stats.pending_reviews != null ? p.stats.pending_reviews : 0)}</b><span>待审核</span></span>
-          <span class="wb-char-stat"><b>${esc(qPoses.length)}</b><span>Q版贴纸</span></span>
+          <span class="wb-char-stat"><b>${esc(qPoses.length + qAlphaPoses.length)}</b><span>Q版贴纸</span></span>
           <span class="wb-char-stat"><b>${esc(assets.length)}</b><span>资产文件</span></span>
           <span class="wb-char-stat"><b>${esc(ledgerCount)}</b><span>审核记录</span></span>
         </div>
@@ -141,6 +148,15 @@ function profileHtml(p) {
           ${qPoses.length ? qPoses.map((x) => `<figure class="wb-qpi-fig"><img src="${esc(x.asset.thumb_url || x.asset.url)}" alt="Q版小π · ${esc(x.pose)}" loading="lazy" decoding="async" width="${esc(x.asset.thumb_width || 240)}" height="${esc(x.asset.thumb_height || 240)}"><figcaption>${esc(x.pose)}</figcaption></figure>`).join('') : '<div class="wb-ledger-empty">Q版贴纸生成中…</div>'}
         </div>
         <div class="wb-voice-status" style="margin-top:10px">${icon('info')}<span>5 张透明贴纸来自运营者提供的《Q版角色设定》；另有白边贴纸版供深色画面直接使用。可复用到出道 PV、后续视频与直播切片。</span></div>
+      </section>
+
+      <section class="wb-dossier-card wb-qpi-section">
+        <h3>${icon('spark')} Q版阿尔法 · 哥哥 <span class="wb-badge wb-badge--jade">2026-12-22 新增</span></h3>
+        <p class="wb-review-hint" style="margin-top:0">来自运营者提供的《阿尔法 Q版角色设定》：冷酷、寡言、沉着。5 个姿态（常态 / 侧目 / 思考 / 抱臂 / 坐下），另有大图、白边贴纸和新头像；已用于哥哥档案。</p>
+        <div class="wb-qpi-showcase">
+          ${qAlphaPoses.length ? qAlphaPoses.map((x) => `<figure class="wb-qpi-fig"><img src="${esc(x.asset.thumb_url || x.asset.url)}" alt="Q版阿尔法 · ${esc(x.pose)}" loading="lazy" decoding="async" width="${esc(x.asset.thumb_width || 240)}" height="${esc(x.asset.thumb_height || 480)}"><figcaption>${esc(x.pose)}</figcaption></figure>`).join('') : '<div class="wb-ledger-empty">Q版阿尔法生成中…</div>'}
+        </div>
+        <div class="wb-voice-status" style="margin-top:10px">${icon('info')}<span>5 张透明贴纸 + 5 张白边贴纸 + 冷酷主视觉 + 原设定图；旧微笑头像与过期设定卡已归档，不再出现在当前角色资产里。</span></div>
       </section>
 
       <section class="wb-dossier-card">

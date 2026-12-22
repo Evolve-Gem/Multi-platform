@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated_at": "2026-12-21T15:36:15+08:00",
+ "generated_at": "2026-12-22T09:30:29+08:00",
  "generator": "workbench/scripts/build_xiaopi_thumbs.py",
  "policy": {
   "format": "webp",
@@ -13,13 +13,13 @@
   "caching": "content-hash filenames; /static/xiaopi-thumbs/ served immutable 1 year"
  },
  "summary": {
-  "sources": 30,
+  "sources": 41,
   "covers": 2,
   "missing": [],
-  "source_bytes_total": 75989622,
-  "thumb_bytes_total": 608478,
-  "preview_bytes_total": 2867522,
-  "thumb_ratio": 0.00801
+  "source_bytes_total": 78917992,
+  "thumb_bytes_total": 702206,
+  "preview_bytes_total": 3196014,
+  "thumb_ratio": 0.0089
  },
  "avatar": {
   "source_bytes": 5101366,
@@ -382,42 +382,6 @@
     "bytes": 57072
    }
   },
-  "assets/character/阿尔法/阿尔法_人物设定卡_2048x1151.jpg": {
-   "source_bytes": 318201,
-   "source_sha256": "45003360241f639ea6cc9060c1fc2403360d62f300e4dd027a9df78d3ace9f01",
-   "source_width": 2048,
-   "source_height": 1151,
-   "thumb": {
-    "url": "/static/xiaopi-thumbs/cb867a3095-t.webp",
-    "width": 480,
-    "height": 270,
-    "bytes": 17746
-   },
-   "preview": {
-    "url": "/static/xiaopi-thumbs/cb867a3095-p.webp",
-    "width": 1280,
-    "height": 719,
-    "bytes": 90388
-   }
-  },
-  "assets/character/阿尔法/阿尔法_头像微笑_200x205.jpg": {
-   "source_bytes": 16151,
-   "source_sha256": "90e05dd967ea3f390b879a03bce2fbb544104f174baa53454319d3c65ecbe2cb",
-   "source_width": 200,
-   "source_height": 205,
-   "thumb": {
-    "url": "/static/xiaopi-thumbs/fd18f8f085-t.webp",
-    "width": 200,
-    "height": 205,
-    "bytes": 7624
-   },
-   "preview": {
-    "url": "/static/xiaopi-thumbs/fd18f8f085-p.webp",
-    "width": 200,
-    "height": 205,
-    "bytes": 8726
-   }
-  },
   "assets/character/贝塔/贝塔_正面站立.png": {
    "source_bytes": 3785084,
    "source_sha256": "e47840a7a6bb875b06bfb65cc099480f01522588a77887f31afb1e1e4112f5c1",
@@ -596,6 +560,240 @@
     "width": 1280,
     "height": 1280,
     "bytes": 183070
+   }
+  },
+  "assets/character/阿尔法/Q版/阿尔法_Q版角色设定_原图.jpg": {
+   "source_bytes": 451355,
+   "source_sha256": "58039c47c888336c8ebe88af29b1f4dc2700a920c8ffa768758b41194c17875e",
+   "source_width": 2560,
+   "source_height": 1440,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/381a864139-t.webp",
+    "width": 240,
+    "height": 135,
+    "bytes": 6718
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/381a864139-p.webp",
+    "width": 640,
+    "height": 360,
+    "bytes": 31880
+   }
+  },
+  "assets/character/阿尔法/Q版/Q版_大图_冷酷.png": {
+   "source_bytes": 196253,
+   "source_sha256": "0288cf823bdab3caccdb7e06b673a2648b51093c393e2a5890db95b20c2dec88",
+   "source_width": 297,
+   "source_height": 640,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/1ed8550ac8-t.webp",
+    "width": 111,
+    "height": 240,
+    "bytes": 9190
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/1ed8550ac8-p.webp",
+    "width": 297,
+    "height": 640,
+    "bytes": 30224
+   }
+  },
+  "assets/character/阿尔法/Q版/阿尔法_Q版头像_冷酷.png": {
+   "source_bytes": 152077,
+   "source_sha256": "8b6553a711bd6ba60767e3835a89efe64f230419201df620a77affe80360ba52",
+   "source_width": 512,
+   "source_height": 512,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/a0670ec528-t.webp",
+    "width": 240,
+    "height": 240,
+    "bytes": 7580
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/a0670ec528-p.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 20504
+   }
+  },
+  "assets/character/阿尔法/Q版/Q版_常态.png": {
+   "source_bytes": 229280,
+   "source_sha256": "d92b79f95a8e7757087e7eeac25d501d5ed0966363e2ae60354be0666d40354c",
+   "source_width": 361,
+   "source_height": 640,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/3bd5e69f6f-t.webp",
+    "width": 135,
+    "height": 240,
+    "bytes": 9516
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/3bd5e69f6f-p.webp",
+    "width": 361,
+    "height": 640,
+    "bytes": 34136
+   }
+  },
+  "assets/character/阿尔法/Q版/Q版_侧目.png": {
+   "source_bytes": 218527,
+   "source_sha256": "6dce0c414cf72f6d6e95e59ef7d1e5c174e16db968a3144dae90c28a02fd5cd2",
+   "source_width": 366,
+   "source_height": 640,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/011db0e0d7-t.webp",
+    "width": 137,
+    "height": 240,
+    "bytes": 8772
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/011db0e0d7-p.webp",
+    "width": 366,
+    "height": 640,
+    "bytes": 32034
+   }
+  },
+  "assets/character/阿尔法/Q版/Q版_思考.png": {
+   "source_bytes": 230964,
+   "source_sha256": "da1d3732e46269c469e161bb79370b98c437934259c65318b507528321cdae94",
+   "source_width": 379,
+   "source_height": 640,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/9138b27960-t.webp",
+    "width": 142,
+    "height": 240,
+    "bytes": 9144
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/9138b27960-p.webp",
+    "width": 379,
+    "height": 640,
+    "bytes": 33012
+   }
+  },
+  "assets/character/阿尔法/Q版/Q版_抱臂.png": {
+   "source_bytes": 248543,
+   "source_sha256": "3da4e5bad85d4dbd2ce7f509b97bbf64d8817e2b4a6f97d684a6deb758422eb9",
+   "source_width": 417,
+   "source_height": 640,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/62e668bda8-t.webp",
+    "width": 156,
+    "height": 240,
+    "bytes": 9784
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/62e668bda8-p.webp",
+    "width": 417,
+    "height": 640,
+    "bytes": 34766
+   }
+  },
+  "assets/character/阿尔法/Q版/Q版_坐下.png": {
+   "source_bytes": 296045,
+   "source_sha256": "1c73c45bf656bb159230e9fea582e7dd3b90f5e1ada6b40ae24d9134cfaa5bba",
+   "source_width": 502,
+   "source_height": 640,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/57e0a23ed7-t.webp",
+    "width": 188,
+    "height": 240,
+    "bytes": 10878
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/57e0a23ed7-p.webp",
+    "width": 502,
+    "height": 640,
+    "bytes": 39804
+   }
+  },
+  "assets/character/阿尔法/Q版/Q版_常态_贴纸.png": {
+   "source_bytes": 231556,
+   "source_sha256": "bd8079abca8deb8cd63b5bc57fcc5a8e4158b102551de861ab95a3949950be80",
+   "source_width": 361,
+   "source_height": 640,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/db677ea3d3-t.webp",
+    "width": 135,
+    "height": 240,
+    "bytes": 9396
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/db677ea3d3-p.webp",
+    "width": 361,
+    "height": 640,
+    "bytes": 34010
+   }
+  },
+  "assets/character/阿尔法/Q版/Q版_侧目_贴纸.png": {
+   "source_bytes": 220976,
+   "source_sha256": "b22b836755b84a4c753df49d523c183c52d27c2f6ee76629ac9022fd34fe7108",
+   "source_width": 366,
+   "source_height": 640,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/bdb0727e4d-t.webp",
+    "width": 137,
+    "height": 240,
+    "bytes": 8668
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/bdb0727e4d-p.webp",
+    "width": 366,
+    "height": 640,
+    "bytes": 31398
+   }
+  },
+  "assets/character/阿尔法/Q版/Q版_思考_贴纸.png": {
+   "source_bytes": 233016,
+   "source_sha256": "8a93f8501bf5ed94780d8debcf3aca862a8f9a5b5c66e187f9ff0a16c409e096",
+   "source_width": 379,
+   "source_height": 640,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/4c960623b5-t.webp",
+    "width": 142,
+    "height": 240,
+    "bytes": 8898
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/4c960623b5-p.webp",
+    "width": 379,
+    "height": 640,
+    "bytes": 32818
+   }
+  },
+  "assets/character/阿尔法/Q版/Q版_抱臂_贴纸.png": {
+   "source_bytes": 252327,
+   "source_sha256": "1e1bb2713ac06210f0b3623dc3e4577c219aa3cb8a4a620c40e2bea6460e26b7",
+   "source_width": 417,
+   "source_height": 640,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/8928b14d47-t.webp",
+    "width": 156,
+    "height": 240,
+    "bytes": 9580
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/8928b14d47-p.webp",
+    "width": 417,
+    "height": 640,
+    "bytes": 34188
+   }
+  },
+  "assets/character/阿尔法/Q版/Q版_坐下_贴纸.png": {
+   "source_bytes": 301803,
+   "source_sha256": "a332faa1942e6c6807271d806936ba80443083272a26eb7f8a4ea9c67f993c4d",
+   "source_width": 502,
+   "source_height": 640,
+   "thumb": {
+    "url": "/static/xiaopi-thumbs/bc80aaad9d-t.webp",
+    "width": 188,
+    "height": 240,
+    "bytes": 10974
+   },
+   "preview": {
+    "url": "/static/xiaopi-thumbs/bc80aaad9d-p.webp",
+    "width": 502,
+    "height": 640,
+    "bytes": 38832
    }
   }
  },
