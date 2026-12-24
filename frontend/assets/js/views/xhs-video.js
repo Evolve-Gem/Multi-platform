@@ -138,7 +138,7 @@ function compareMiniHtml(co) {
     ? `<button type="button" class="wb-compare-mini-img" data-act="preview-compare" data-url="${esc(co.image_url)}" title="点击预览复用的对比图" aria-label="预览复用的参数对比图"><img src="${esc(co.image_url)}" alt="复用的参数对比图" loading="lazy"></button>`
     : '';
   return `<div class="wb-subcard">
-    <div class="wb-subcard-head"><h3>${icon('compare')}带入的参数对比</h3><span class="wb-muted">来自参数对比制作</span></div>
+    <div class="wb-subcard-head"><h3>${icon('compare')}带入的参数对比</h3><span class="wb-muted">来自小红书平台运营</span></div>
     <div class="wb-compare-mini">${img}
       <div class="wb-compare-mini-main">
         <div class="wb-compare-mini-models">${esc(co.left || '—')}<span class="vs">VS</span>${esc(co.right || '—')}</div>
@@ -504,7 +504,7 @@ export async function renderXhsVideo(root, ctx) {
     if (state.carryError) {
       el.innerHTML = `<div class="wb-carry wb-carry--error">
         <div class="wb-carry-head"><span class="wb-badge wb-badge--err">${icon('alert')}带入失败</span><span class="wb-carry-sub">${esc(state.carryId || '')}</span><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-carry-retry>${icon('refresh')} 重试</button></div>
-        <div class="wb-carry-body"><div class="wb-carry-info"><div class="wb-carry-models">没能读取这次带入的对比结果</div><div class="wb-carry-summary" style="color:var(--wb-red)">${esc(state.carryError)}</div><div class="wb-carry-note">${icon('info')} 可以重试、回到参数对比重新生成，或者直接移除带入、手动选择机型。</div><div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap"><a class="wb-btn wb-btn--primary wb-btn--sm" href="#/xhs/compare">去参数对比制作 ${icon('arrow-right')}</a><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-carry-remove>不使用带入</button></div></div></div>
+        <div class="wb-carry-body"><div class="wb-carry-info"><div class="wb-carry-models">没能读取这次带入的对比结果</div><div class="wb-carry-summary" style="color:var(--wb-red)">${esc(state.carryError)}</div><div class="wb-carry-note">${icon('info')} 可以重试、回到小红书平台运营重新生成，或者直接移除带入、手动选择机型。</div><div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap"><a class="wb-btn wb-btn--primary wb-btn--sm" href="#/xhs/compare">去小红书平台运营 ${icon('arrow-right')}</a><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-carry-remove>不使用带入</button></div></div></div>
       </div>`;
       el.querySelector('[data-carry-retry]')?.addEventListener('click', () => loadCarry());
       el.querySelector('[data-carry-remove]')?.addEventListener('click', () => { detachCarry('已移除带入的对比结果，可手动选择机型'); updateCreateBtn(); paintCreateError(); });
@@ -531,7 +531,7 @@ export async function renderXhsVideo(root, ctx) {
     el.querySelector('[data-carry-remove]')?.addEventListener('click', () => { detachCarry('已移除带入的对比结果，可手动选择机型'); updateCreateBtn(); paintCreateError(); });
     el.querySelector('[data-carry-preview]')?.addEventListener('click', (ev) => {
       const btn = ev.currentTarget;
-      openLightbox({ title: btn.dataset.label || '带入的对比图', src: btn.dataset.url, downloadUrl: btn.dataset.url, filename: 'reused_compare.png', note: '来自参数对比制作 · 任务创建后将作为复用对比图写入成片素材' });
+      openLightbox({ title: btn.dataset.label || '带入的对比图', src: btn.dataset.url, downloadUrl: btn.dataset.url, filename: 'reused_compare.png', note: '来自小红书平台运营 · 任务创建后将作为复用对比图写入成片素材' });
     });
   }
 
@@ -785,7 +785,7 @@ export async function renderXhsVideo(root, ctx) {
         return;
       }
       if (state.isDetail || state.carryId) { el.innerHTML = ''; return; }
-      el.innerHTML = `<div class="wb-card">${emptyBlock({ iconName: 'video', title: '选择两款机型，生成第一条小红书图文视频', desc: '从上方选择主型号与对比型号，或先在「参数对比制作」生成对比图后点击「用于图文视频制作 →」带入。生成过程约 6 个阶段，完成后可在这里预览四图与成片并审核。', action: '<a class="wb-btn wb-btn--ghost wb-btn--sm" href="#/xhs/compare">去参数对比制作 ' + icon('arrow-right') + '</a>' })}</div>`;
+      el.innerHTML = `<div class="wb-card">${emptyBlock({ iconName: 'video', title: '选择两款机型，生成第一条小红书图文视频', desc: '从上方选择主型号与对比型号，或先在小红书平台运营生成作品后点击「带入图文视频」带入。生成过程约 6 个阶段，完成后可在这里预览四图与成片并审核。', action: '<a class="wb-btn wb-btn--ghost wb-btn--sm" href="#/xhs/compare">去小红书平台运营 ' + icon('arrow-right') + '</a>' })}</div>`;
       return;
     }
     el.innerHTML = jobDetailHtml(state, state.job);
@@ -811,7 +811,7 @@ export async function renderXhsVideo(root, ctx) {
     });
     el.querySelector('[data-act="preview-compare"]')?.addEventListener('click', (ev) => {
       const b = ev.currentTarget;
-      openLightbox({ title: '复用的参数对比图', src: b.dataset.url, downloadUrl: b.dataset.url, filename: `${state.job?.id || 'xhs'}_reused_compare.png`, note: '来自参数对比制作 · 已作为复用对比图写入本任务素材' });
+      openLightbox({ title: '复用的参数对比图', src: b.dataset.url, downloadUrl: b.dataset.url, filename: `${state.job?.id || 'xhs'}_reused_compare.png`, note: '来自小红书平台运营 · 已作为复用对比图写入本任务素材' });
     });
     el.querySelector('[data-act="preview-video"]')?.addEventListener('click', (ev) => {
       const b = ev.currentTarget;

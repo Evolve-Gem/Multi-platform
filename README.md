@@ -42,7 +42,7 @@ frontend/
 ## 当前包含的页面入口
 
 - `#/overview` 运营总览
-- `#/xhs/compare` 参数对比制作 / `#/xhs/video` 图文视频制作
+- `#/xhs/platform` 小红书平台运营 / `#/xhs/video` 图文视频制作
 - `#/bili/ip` 虚拟 IP 管理（小π × 阿尔法 × 贝塔 V3.0）
 - `#/bili/topics` 内容规划 / `#/bili/video` 视频制作 / `#/bili/records` 运营记录
 - `#/resources/assets` 素材与声音资产 / `#/resources/tasks` 任务记录
@@ -81,3 +81,10 @@ frontend/
 
 - 新增：工作台 `assets/character/阿尔法/Q版/` 5 姿态透明+白边贴纸、冷酷大图、新头像、原设定图（**资产原图不入本前端代码仓库**；本仓库只带对应的 `frontend/xiaopi-thumbs/` 缩略图）。
 - 旧阿尔法微笑头像与带旧字设定卡仅归档（`runs/20261222-alpha-q-version/旧版_设定卡与头像/`），不进入工作台；其它旧资产保留。
+
+## 2026-12-24 · 小红书平台运营
+
+- 左侧「参数对比制作」升级为「小红书平台运营」：`#/xhs/platform`（旧 `#/xhs/compare` 兼容跳新页）。
+- 新增 `frontend/assets/js/views/xhs-platform.js` 与 `frontend/assets/xhs-platform.css`：可视化工作流、手机笔记预览、按节点调整。
+- 新增接口 `/api/wb/xhs-studio/*` 由工作台后端提供（不在本仓库）。
+- 本次同步同时带入线上已有的「电商视频运营」入口与 `/auth/client.js` 引用，保留 `res-ecommerce`、`case 'ecommerce'` 与 `电商视频运营` 路由/入口。

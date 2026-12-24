@@ -6,7 +6,7 @@ import {
 } from './core.js';
 import { createFrameShell, legacyUrlFor } from './frames.js';
 import { renderOverview } from './views/overview.js';
-import { activateCompare } from './views/compare.js';
+import { renderXhsPlatform } from './views/xhs-platform.js';
 import { renderXhsVideo } from './views/xhs-video.js';
 import { initBiliIp, activateBiliIp } from './views/bili-ip.js';
 import { renderBiliPlan } from './views/bili-plan.js';
@@ -20,7 +20,7 @@ import { renderShowcase } from './views/showcase.js';
 
 const VIEW_META = {
   overview: { title: '运营总览', sub: '跨平台任务、审核与来源一屏掌握', crumb: '工作台 / 运营总览' },
-  'xhs-compare': { title: '参数对比制作', sub: '选两款机型生成对比图与结论，一键带入图文视频', crumb: '小红书运营 / 参数对比制作' },
+  'xhs-platform': { title: '小红书平台运营', sub: '可视化 AI 图文工作流：选题 → 参数对比图 → 文案 → 预览 → 发布', crumb: '小红书运营 / 小红书平台运营' },
   'xhs-video': { title: '图文视频制作', sub: '机型对比 → 讲解稿 → Seed TTS 3.0 配音 → 四图 + MG 动效成片', crumb: '小红书运营 / 图文视频制作' },
   'xhs-showcase': { title: '3C 首跑 & MG 优化', sub: '3C 号首条试跑（Mate 80 vs Mate 90）· vivo X300 重制新旧对比 · 热词调研', crumb: '小红书运营 / 3C 首跑 & MG 优化' },
   'bili-ip': { title: '虚拟 IP 管理', sub: '小π × 阿尔法 × 贝塔 · B站数字形象：设定、Q版内心OS、声音与资产', crumb: 'B站运营 / 虚拟 IP 管理' },
@@ -48,7 +48,7 @@ function parseHash() {
 function resolveRoute({ segs, query }) {
   const s = segs;
   if (!s.length || s[0] === 'overview') return { kind: 'overview', nav: 'overview' };
-  if (s[0] === 'xhs' && s[1] === 'compare') return { kind: 'compare', nav: 'xhs-compare' };
+  if (s[0] === 'xhs' && (s[1] === 'platform' || s[1] === 'compare')) return { kind: 'xhs-platform', nav: 'xhs-platform', id: s[2] || '' };
   if (s[0] === 'xhs' && s[1] === 'video') return { kind: 'xhs-video', id: s[2] || '', nav: 'xhs-video' };
   if (s[0] === 'xhs' && s[1] === 'showcase') return { kind: 'showcase', nav: 'xhs-video' };
   if (s[0] === 'bili') {
@@ -190,9 +190,9 @@ async function applyRoute() {
         view.hidden = false;
         refresh = await renderOverview(view, { query: parsed.query, alive });
         break;
-      case 'compare':
-        hostCompare.hidden = false;
-        refresh = await activateCompare(hostCompare, { query: parsed.query, alive });
+      case 'xhs-platform':
+        view.hidden = false;
+        refresh = await renderXhsPlatform(view, { query: parsed.query, alive });
         break;
       case 'bili-ip':
         hostBiliIp.hidden = false;

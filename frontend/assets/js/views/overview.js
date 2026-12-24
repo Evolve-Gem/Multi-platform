@@ -147,7 +147,7 @@ function buildHtml(data) {
     <div class="wb-lane wb-lane--xhs">
       <div class="wb-lane-head"><span class="wb-lane-icon">${icon('video')}</span><div><div class="wb-lane-name">小红书运营</div><div class="wb-lane-desc">真实参数对比 → 图文卡片 + Seed TTS 3.0 讲解 + 语义 MG 动效成片</div></div></div>
       <div class="wb-lane-stats"><span><b>${esc(k.xhs_tasks ?? 0)}</b>任务</span><span><b>${esc(k.xhs_completed ?? 0)}</b>已完成</span><span><b>${esc(k.xhs_pending_review ?? 0)}</b>待审核</span></div>
-      <div class="wb-lane-links"><a class="wb-lane-link" href="#/xhs/compare">${icon('compare')}参数对比制作</a><a class="wb-lane-link" href="#/xhs/video">${icon('video')}图文视频制作 ${icon('arrow-right')}</a></div>
+      <div class="wb-lane-links"><a class="wb-lane-link" href="#/xhs/platform">${icon('compare')}小红书平台运营</a><a class="wb-lane-link" href="#/xhs/video">${icon('video')}图文视频制作 ${icon('arrow-right')}</a></div>
     </div>`;
   const laneBili = `
     <div class="wb-lane wb-lane--bili">
@@ -166,7 +166,7 @@ function buildHtml(data) {
         <thead><tr><th style="width:40%">作品</th><th>平台</th><th>状态</th><th>审核</th><th>创建时间</th>${SHOW_COST ? '<th>费用</th>' : ''}<th style="text-align:right">操作</th></tr></thead>
         <tbody>${recent.map((t) => recentRow(t)).join('')}</tbody>
       </table></div>`
-    : emptyBlock({ iconName: 'tasks', title: '还没有内容生产任务', desc: '在「参数对比制作」生成对比图，或从「图文视频制作」创建第一条小红书任务。', action: '<a class="wb-btn wb-btn--primary wb-btn--sm" href="#/xhs/video">去创建图文视频</a>' });
+    : emptyBlock({ iconName: 'tasks', title: '还没有内容生产任务', desc: '在「小红书平台运营」开始制作一篇参数对比笔记，或从「图文视频制作」创建第一条小红书任务。', action: '<a class="wb-btn wb-btn--primary wb-btn--sm" href="#/xhs/video">去创建图文视频</a>' });
 
   const pendingHtml = pending.length
     ? `<div class="wb-review-list" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${pending.map((t) => reviewItem(t)).join('')}</div>`

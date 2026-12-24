@@ -8,6 +8,7 @@
   <title>多平台运营工作台</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f7a66'/%3E%3Cpath d='M8 12.2 16 8l8 4.2-8 4.2-8-4.2Z' fill='%23fff'/%3E%3Cpath d='m8 17 8 4.2 8-4.2M8 21.4l8 4.2 8-4.2' fill='none' stroke='%23fff' stroke-opacity='.62' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/assets/app.css">
+  <script src="/auth/client.js" defer></script>
 </head>
 <body>
   <!-- 图标精灵：全部内联，不依赖外链字体或 CDN -->
@@ -73,7 +74,7 @@
         </div>
         <div class="wb-nav-group">
           <div class="wb-nav-label">小红书运营</div>
-          <a class="wb-nav-item" data-nav="xhs-compare" href="#/xhs/compare"><svg class="wb-ico"><use href="#wb-i-compare"></use></svg><span>参数对比制作</span></a>
+          <a class="wb-nav-item" data-nav="xhs-platform" href="#/xhs/platform"><svg class="wb-ico"><use href="#wb-i-compare"></use></svg><span>小红书平台运营</span></a>
           <a class="wb-nav-item" data-nav="xhs-video" href="#/xhs/video"><svg class="wb-ico"><use href="#wb-i-video"></use></svg><span>图文视频制作</span></a>
         </div>
         <div class="wb-nav-group">
@@ -87,6 +88,7 @@
           <div class="wb-nav-label">公共资源</div>
           <a class="wb-nav-item" data-nav="res-assets" href="#/resources/assets"><svg class="wb-ico"><use href="#wb-i-assets"></use></svg><span>素材与声音资产</span></a>
           <a class="wb-nav-item" data-nav="res-tasks" href="#/resources/tasks"><svg class="wb-ico"><use href="#wb-i-tasks"></use></svg><span>任务记录</span></a>
+          <a class="wb-nav-item" data-nav="res-ecommerce" href="#/resources/ecommerce"><svg class="wb-ico"><use href="#wb-i-film"></use></svg><span>电商视频运营</span></a>
         </div>
       </nav>
 
@@ -130,8 +132,9 @@
 
       <main class="wb-content" id="wbContent">
         <div class="wb-view" id="wbView"></div>
-        <section class="wb-module-host" id="hostCompare" hidden aria-label="参数对比制作"></section>
+        <section class="wb-module-host" id="hostCompare" hidden aria-label="小红书平台运营"></section>
         <section class="wb-module-host" id="hostBiliIp" hidden aria-label="虚拟 IP 管理"></section>
+        <section class="wb-module-host" id="hostEcommerce" hidden aria-label="电商视频运营"></section>
         <div class="wb-legacy-tabs" id="wbLegacyTabs" hidden></div>
         <div class="wb-legacy-root" id="wbLegacyRoot" hidden></div>
       </main>
