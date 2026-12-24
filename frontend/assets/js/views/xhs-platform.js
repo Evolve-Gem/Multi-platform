@@ -151,10 +151,13 @@ async function refreshMcp() {
 function stopLoginPoll() { clearTimeout(loginTimer); loginTimer = 0; }
 
 async function openLoginModal() {
-  await refreshMcp();
-  S.login = { img: '', loading: false, error: '', needReset: !!(S.mcp && S.mcp.is_logged_in && !S.mcp.account_match) };
+  S.login = { img: '', loading: true, error: '', needReset: !!(S.mcp && S.mcp.is_logged_in && !S.mcp.account_match) };
   S.modal = 'login';
   renderAll();
+  await refreshMcp();
+  S.login.needReset = !!(S.mcp && S.mcp.is_logged_in && !S.mcp.account_match);
+  S.login.loading = false;
+  if (alive) renderAll();
   if (!S.login.needReset) await fetchLoginQr();
 }
 
