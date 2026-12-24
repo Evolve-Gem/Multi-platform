@@ -412,7 +412,7 @@ function renderCenter(w) {
           <span class="xsp-follow">关注</span>
         </header>
         <div class="xsp-carousel">
-          <img src="${esc(img.url)}" alt="笔记图片 ${idx + 1}" />
+          <img src="${esc(img.url + '?v=' + encodeURIComponent(String(img.rev || 0)))}" alt="笔记图片 ${idx + 1}" />
           <button type="button" class="xsp-car-arrow xsp-car-prev" data-action="img-prev" aria-label="上一张">${icon('chevron-left', 'wb-ico--sm')}</button>
           <button type="button" class="xsp-car-arrow xsp-car-next" data-action="img-next" aria-label="下一张">${icon('chevron-right', 'wb-ico--sm')}</button>
           <span class="xsp-car-count">${idx + 1}/${imgs.length}</span>
@@ -622,7 +622,7 @@ function renderImagesNode(w) {
   const candHtml = cands.map((c) => {
     const sel = mode === 'ai' && selected.id === c.id;
     return `<div class="xsp-cand ${sel ? 'is-selected' : ''}">
-      <img src="${esc(c.url || '')}" alt="${esc(c.label || '风格候选')}" loading="lazy" />
+      <img src="${esc((c.url || '') + '?v=' + encodeURIComponent(String(c.id || '')))}" alt="${esc(c.label || '风格候选')}" loading="lazy" />
       <div class="xsp-cand-top"><strong>${esc(c.label || '候选')}</strong><span>${esc(c.width || '')}×${esc(c.height || '')}</span></div>
       <small title="${esc(c.style_text || '')}">${esc(short(c.style_text || '', 24))}</small>
       <button type="button" class="wb-btn wb-btn--${sel ? 'soft' : 'ghost'} wb-btn--sm" data-action="style-select" data-style-id="${esc(c.id)}" ${busy ? 'disabled' : ''}>${sel ? '已选用 · 点击重画' : '用这个风格'}</button>
