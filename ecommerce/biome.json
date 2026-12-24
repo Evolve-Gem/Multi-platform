@@ -1,0 +1,11 @@
+{
+  "extends": [
+    "miaoda-react-devkit/biome"
+  ],
+  "files": {
+    "includes": [
+      "src/**/*.{js,jsx,ts,tsx,css,scss}",
+      "tailwind.config.js"
+    ]
+  }
+}

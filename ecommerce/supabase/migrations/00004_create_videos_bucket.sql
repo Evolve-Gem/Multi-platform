@@ -1,0 +1,2 @@
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES ('videos', 'videos', true, 104857600, ARRAY['video/mp4','video/webm','video/quicktime','video/x-msvideo','video/*']);

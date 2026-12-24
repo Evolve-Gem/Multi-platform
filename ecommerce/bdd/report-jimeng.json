@@ -1,0 +1,119 @@
+{
+  "total": 10,
+  "pass": 10,
+  "fail": 0,
+  "skip": 0,
+  "runCli": false,
+  "results": [
+    {
+      "id": "JM-00",
+      "name": "jimeng-chat OPTIONS 可达",
+      "status": "PASS",
+      "evidence": {
+        "status": 200
+      },
+      "at": "2026-12-21T10:11:21.759Z"
+    },
+    {
+      "id": "JM-01",
+      "name": "测试用户登录",
+      "status": "PASS",
+      "evidence": {
+        "email": "jimeng_local_test@feishu.local"
+      },
+      "at": "2026-12-21T10:11:21.875Z"
+    },
+    {
+      "id": "JM-02",
+      "name": "未登录调用被拒",
+      "status": "PASS",
+      "evidence": {
+        "status": 401,
+        "body": {
+          "error": "无效的登录凭证"
+        }
+      },
+      "at": "2026-12-21T10:11:21.895Z"
+    },
+    {
+      "id": "JM-03",
+      "name": "create_session 新建对话",
+      "status": "PASS",
+      "evidence": {
+        "status": 200,
+        "sessionId": "955f2ee1-0ca6-42b8-8fea-d1da8702f974",
+        "title": "新对话"
+      },
+      "at": "2026-12-21T10:11:21.920Z"
+    },
+    {
+      "id": "JM-04",
+      "name": "list_sessions 含新建会话",
+      "status": "PASS",
+      "evidence": {
+        "status": 200,
+        "count": 4,
+        "hasSession": true
+      },
+      "at": "2026-12-21T10:11:21.954Z"
+    },
+    {
+      "id": "JM-05",
+      "name": "send 入队 skill-agent / agent_turn",
+      "status": "PASS",
+      "evidence": {
+        "status": 200,
+        "agentSource": "skill-agent",
+        "jobStatus": "queued",
+        "intent": "agent_turn",
+        "jobId": "04f89cb8-c314-4925-bec7-836e50fbaed1"
+      },
+      "at": "2026-12-21T10:11:21.998Z"
+    },
+    {
+      "id": "JM-05b",
+      "name": "取消 queued 防烧积分",
+      "status": "PASS",
+      "evidence": {
+        "status": 200,
+        "rowStatus": "cancelled",
+        "cancelled": true
+      },
+      "at": "2026-12-21T10:11:22.002Z"
+    },
+    {
+      "id": "JM-06",
+      "name": "approve_job 已废除 → 410",
+      "status": "PASS",
+      "evidence": {
+        "status": 410,
+        "error": "已移除独立积分确认，请在对话框回复继续"
+      },
+      "at": "2026-12-21T10:11:22.010Z"
+    },
+    {
+      "id": "JM-07",
+      "name": "get_session 回读消息",
+      "status": "PASS",
+      "evidence": {
+        "status": 200,
+        "msgCount": 2,
+        "jobCount": 1,
+        "title": "BDD自检：只验证入队，不要生成视频"
+      },
+      "at": "2026-12-21T10:11:22.022Z"
+    },
+    {
+      "id": "JM-08",
+      "name": "delete_session 删除对话",
+      "status": "PASS",
+      "evidence": {
+        "status": 200,
+        "deletedId": "955f2ee1-0ca6-42b8-8fea-d1da8702f974",
+        "gone": true,
+        "listCount": 3
+      },
+      "at": "2026-12-21T10:11:22.051Z"
+    }
+  ]
+}

@@ -1,0 +1,693 @@
+{
+  "ok": true,
+  "identity": "user",
+  "data": {
+    "users": [
+      {
+        "open_id": "ou_27d22cac03f48e8dcab81834aeae2da0",
+        "localized_name": "王洪月",
+        "email": "hongyue0826.wang@atrenew.com",
+        "enterprise_email": "hongyue0826.wang@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "oc_b1c85992c4cb89bc2ca6b06a5974692e",
+        "has_chatted": true,
+        "department": "京东整合营销部",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "王洪月"
+        ],
+        "matched_query": "王洪月"
+      },
+      {
+        "open_id": "ou_50943d869767b6846bfb616d78fc0bb6",
+        "localized_name": "李凯",
+        "email": "kai1009.li@atrenew.com",
+        "enterprise_email": "kai1009.li@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "严选京东渠道运营部",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "李凯"
+        ],
+        "matched_query": "李凯"
+      },
+      {
+        "open_id": "ou_9e0ed379f3edd9a55553d6de8d375c9d",
+        "localized_name": "李凯",
+        "email": "kai.li0904@atrenew.com",
+        "enterprise_email": "kai.li0904@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "长沙万家丽广场店",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "李凯"
+        ],
+        "matched_query": "李凯"
+      },
+      {
+        "open_id": "ou_8189b0d3ed4e5f02bcf46509c402d524",
+        "localized_name": "李凯",
+        "email": "kai.li0420@atrenew.com",
+        "enterprise_email": "kai.li0420@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "石家庄裕华万达店",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "李凯"
+        ],
+        "matched_query": "李凯"
+      },
+      {
+        "open_id": "ou_456a410d03227d25d952b7d8dbb8436e",
+        "localized_name": "李凯阳",
+        "email": "kaiyang.li@atrenew.com",
+        "enterprise_email": "kaiyang.li@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "郑州国贸360店",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "李凯"
+        ],
+        "matched_query": "李凯"
+      },
+      {
+        "open_id": "ou_bdab519484d876aaf3819808b11710a3",
+        "localized_name": "常紫棋",
+        "email": "ziqi.chang@atrenew.com",
+        "enterprise_email": "ziqi.chang@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "oc_7b47ea2efec8512223389c25694620f9",
+        "has_chatted": true,
+        "department": "直播业务部",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "常紫棋"
+        ],
+        "matched_query": "常紫棋"
+      },
+      {
+        "open_id": "ou_9585f0476dea3e4428f4ac835d89910e",
+        "localized_name": "张晓静",
+        "email": "xiaojing.zhang@atrenew.com",
+        "enterprise_email": "xiaojing.zhang@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "寄卖运营部",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "张晓静"
+        ],
+        "matched_query": "张晓静"
+      },
+      {
+        "open_id": "ou_a61bb65192a0abfdc7ad418d616bc4f7",
+        "localized_name": "樊畅",
+        "email": "aimee.fan@atrenew.com",
+        "enterprise_email": "aimee.fan@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "严选京东渠道运营部",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "樊畅"
+        ],
+        "matched_query": "樊畅"
+      },
+      {
+        "open_id": "ou_2f1ccbad30c0c3e0a35a51fb23d12e82",
+        "localized_name": "侯丽春",
+        "email": "lichun.hou@atrenew.com",
+        "enterprise_email": "lichun.hou@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "寄卖运营部",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "侯丽春"
+        ],
+        "matched_query": "侯丽春"
+      },
+      {
+        "open_id": "ou_7f4230b182a599c3a8780a310f076bb4",
+        "localized_name": "宋卢生",
+        "email": "lusheng.song@atrenew.com",
+        "enterprise_email": "lusheng.song@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "严选京东渠道运营部",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "宋卢生"
+        ],
+        "matched_query": "宋卢生"
+      },
+      {
+        "open_id": "ou_0f869c0ce5cc192b0b4f279eeca32be5",
+        "localized_name": "王圣博",
+        "email": "roy.wang@atrenew.com",
+        "enterprise_email": "roy.wang@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "oc_44175fecce824bed59897d1bc487a58a",
+        "has_chatted": true,
+        "department": "直播业务部",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "王圣博"
+        ],
+        "matched_query": "王圣博"
+      },
+      {
+        "open_id": "ou_318356d2ff666f8143c7fa0b161f53b4",
+        "localized_name": "金艺晨",
+        "email": "yichen.jin@atrenew.com",
+        "enterprise_email": "yichen.jin@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "寄卖运营部",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "金艺晨"
+        ],
+        "matched_query": "金艺晨"
+      },
+      {
+        "open_id": "ou_c0346b55cc8d22b84c2266c49d88b9c8",
+        "localized_name": "杨硕",
+        "email": "shuo1.yang@atrenew.com",
+        "enterprise_email": "shuo1.yang@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "严选京东渠道运营部",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "杨硕"
+        ],
+        "matched_query": "杨硕"
+      },
+      {
+        "open_id": "ou_bf94383f50f7b07348138ae46e0a473e",
+        "localized_name": "杨硕",
+        "email": "shuo.yang@atrenew.com",
+        "enterprise_email": "shuo.yang@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "常州龙湖天街店",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "杨硕"
+        ],
+        "matched_query": "杨硕"
+      },
+      {
+        "open_id": "ou_b92aaadf10a050e0f134780b6a9b4766",
+        "localized_name": "王鑫",
+        "email": "xin0712.wang@atrenew.com",
+        "enterprise_email": "xin0712.wang@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "严选京东渠道运营部",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "王鑫"
+        ],
+        "matched_query": "王鑫"
+      },
+      {
+        "open_id": "ou_9368d35046222d00c28563e69af5f338",
+        "localized_name": "王鑫",
+        "email": "xin.wang0606@atrenew.com",
+        "enterprise_email": "xin.wang0606@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "B端售后审核",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "王鑫"
+        ],
+        "matched_query": "王鑫"
+      },
+      {
+        "open_id": "ou_d4d46f05e0d3973eca48b3dc412049fa",
+        "localized_name": "王鑫",
+        "email": "xin.wang0301@atrenew.com",
+        "enterprise_email": "xin.wang0301@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "APP一组",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "王鑫"
+        ],
+        "matched_query": "王鑫"
+      },
+      {
+        "open_id": "ou_ca0b943cd57553bf9d666d2fe20fab11",
+        "localized_name": "王鑫",
+        "email": "xin.wang0923@atrenew.com",
+        "enterprise_email": "xin.wang0923@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "自动化支持",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "王鑫"
+        ],
+        "matched_query": "王鑫"
+      },
+      {
+        "open_id": "ou_6b48d6675b18a7767371589e3a423e44",
+        "localized_name": "王鑫鹏",
+        "email": "xinpeng.wang@atrenew.com",
+        "enterprise_email": "xinpeng.wang@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "回收运营部",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "王鑫"
+        ],
+        "matched_query": "王鑫"
+      },
+      {
+        "open_id": "ou_4c938c1673949d861df5c19757d4c727",
+        "localized_name": "王鑫宇",
+        "email": "xinyu1120.wang@atrenew.com",
+        "enterprise_email": "xinyu1120.wang@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "成色一组",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "王鑫"
+        ],
+        "matched_query": "王鑫"
+      },
+      {
+        "open_id": "ou_dc9a8fa12d7ae7b422d40e35ac40aa29",
+        "localized_name": "王鑫龙",
+        "email": "xinlong.wang@atrenew.com",
+        "enterprise_email": "xinlong.wang@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "外观一组",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "王鑫"
+        ],
+        "matched_query": "王鑫"
+      },
+      {
+        "open_id": "ou_890650361e9e52226f62e62fb0ddfe21",
+        "localized_name": "王鑫祥",
+        "email": "17855680920@atrenew.com",
+        "enterprise_email": "17855680920@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "合肥上门组",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "王鑫"
+        ],
+        "matched_query": "王鑫"
+      },
+      {
+        "open_id": "ou_9ed792a76a97ea52db63af655b4647ec",
+        "localized_name": "王鑫豪",
+        "email": "xinhao.wang1@atrenew.com",
+        "enterprise_email": "xinhao.wang1@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "发货二组",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "王鑫"
+        ],
+        "matched_query": "王鑫"
+      },
+      {
+        "open_id": "ou_6d0c17c95b803308bce07f8c39d69c3d",
+        "localized_name": "王鑫悦",
+        "email": "xinyue.wang@atrenew.com",
+        "enterprise_email": "xinyue.wang@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "天津质检组",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "王鑫"
+        ],
+        "matched_query": "王鑫"
+      },
+      {
+        "open_id": "ou_1f53d8a8e05a0beda44e851438a92461",
+        "localized_name": "王鑫澄",
+        "email": "xincheng.wang@atrenew.com",
+        "enterprise_email": "xincheng.wang@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "拍照一组",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "王鑫"
+        ],
+        "matched_query": "王鑫"
+      },
+      {
+        "open_id": "ou_a5653c015807d6c41bf7d63237800ae3",
+        "localized_name": "张琳琳",
+        "email": "linlin.zhang@atrenew.com",
+        "enterprise_email": "linlin.zhang@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "严选京东渠道运营部",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "张琳琳"
+        ],
+        "matched_query": "张琳琳"
+      },
+      {
+        "open_id": "ou_2141a1b1831b52f6300514a6af618c29",
+        "localized_name": "孙泽龙",
+        "email": "zelong.sun@atrenew.com",
+        "enterprise_email": "zelong.sun@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "京东整合营销部",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "孙泽龙"
+        ],
+        "matched_query": "孙泽龙"
+      },
+      {
+        "open_id": "ou_cdf765b417241b54ac130502370501ff",
+        "localized_name": "曹鼎轩",
+        "email": "dingxuan.cao@atrenew.com",
+        "enterprise_email": "dingxuan.cao@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "oc_4cfa41f793684d594f3af4442297805b",
+        "has_chatted": true,
+        "department": "直播业务部",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "曹鼎轩"
+        ],
+        "matched_query": "曹鼎轩"
+      },
+      {
+        "open_id": "ou_0a170285a9189d1ad860ae38122f1af9",
+        "localized_name": "郭怡宁",
+        "email": "yining.guo@atrenew.com",
+        "enterprise_email": "yining.guo@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "京东整合营销部",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "郭怡宁"
+        ],
+        "matched_query": "郭怡宁"
+      },
+      {
+        "open_id": "ou_e385a975cd70f23450601b0d268e1d7b",
+        "localized_name": "刘振华",
+        "email": "zhenhua.liu@atrenew.com",
+        "enterprise_email": "zhenhua.liu@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "京东整合营销部",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "刘振华"
+        ],
+        "matched_query": "刘振华"
+      },
+      {
+        "open_id": "ou_c3232167498593fb5755e2f393c64cce",
+        "localized_name": "惠莉",
+        "email": "li.hui@atrenew.com",
+        "enterprise_email": "li.hui@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "京东整合营销部",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "惠莉"
+        ],
+        "matched_query": "惠莉"
+      },
+      {
+        "open_id": "ou_0721696920b7435665e572d92e714bdf",
+        "localized_name": "武希平",
+        "email": "xiping.wu@atrenew.com",
+        "enterprise_email": "xiping.wu@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "京东整合营销部",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "武希平"
+        ],
+        "matched_query": "武希平"
+      },
+      {
+        "open_id": "ou_eb4a1b860d9ab2cf0808c517389d0d22",
+        "localized_name": "谷春迪",
+        "email": "chundi.gu@atrenew.com",
+        "enterprise_email": "chundi.gu@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "直播内容部",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "谷春迪"
+        ],
+        "matched_query": "谷春迪"
+      },
+      {
+        "open_id": "ou_e8747e1603e78287927dd3de41364d11",
+        "localized_name": "杨阳",
+        "email": "yang0330.yang@atrenew.com",
+        "enterprise_email": "yang0330.yang@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "直播内容部",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "杨阳"
+        ],
+        "matched_query": "杨阳"
+      },
+      {
+        "open_id": "ou_06558b8596d7cbbf173db842c04b74ee",
+        "localized_name": "杨阳",
+        "email": "",
+        "enterprise_email": "yang1.yang@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "爱分类|",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "杨阳"
+        ],
+        "matched_query": "杨阳"
+      },
+      {
+        "open_id": "ou_5c312f117396f968fd2a24ea656698f7",
+        "localized_name": "杨阳",
+        "email": "yang.yang@atrenew.com",
+        "enterprise_email": "yang.yang@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "硬件研发部",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "杨阳"
+        ],
+        "matched_query": "杨阳"
+      },
+      {
+        "open_id": "ou_85b574eaff9a66f1688b97bfdd3f77a7",
+        "localized_name": "杨阳",
+        "email": "yang.yang0710@atrenew.com",
+        "enterprise_email": "yang.yang0710@atrenew.com",
+        "is_activated": true,
+        "is_cross_tenant": false,
+        "p2p_chat_id": "",
+        "has_chatted": false,
+        "department": "上海莲花国际广场店",
+        "chat_recency_hint": "",
+        "match_segments": [
+          "杨阳"
+        ],
+        "matched_query": "杨阳"
+      }
+    ],
+    "queries": [
+      {
+        "query": "王洪月",
+        "has_more": false
+      },
+      {
+        "query": "李凯",
+        "has_more": false
+      },
+      {
+        "query": "常紫棋",
+        "has_more": false
+      },
+      {
+        "query": "张晓静",
+        "has_more": false
+      },
+      {
+        "query": "樊畅",
+        "has_more": false
+      },
+      {
+        "query": "侯丽春",
+        "has_more": false
+      },
+      {
+        "query": "宋卢生",
+        "has_more": false
+      },
+      {
+        "query": "王圣博",
+        "has_more": false
+      },
+      {
+        "query": "金艺晨",
+        "has_more": false
+      },
+      {
+        "query": "杨硕",
+        "has_more": false
+      },
+      {
+        "query": "王鑫",
+        "has_more": false
+      },
+      {
+        "query": "张琳琳",
+        "has_more": false
+      },
+      {
+        "query": "孙泽龙",
+        "has_more": false
+      },
+      {
+        "query": "曹鼎轩",
+        "has_more": false
+      },
+      {
+        "query": "郭怡宁",
+        "has_more": false
+      },
+      {
+        "query": "刘振华",
+        "has_more": false
+      },
+      {
+        "query": "惠莉",
+        "has_more": false
+      },
+      {
+        "query": "武希平",
+        "has_more": false
+      },
+      {
+        "query": "谷春迪",
+        "has_more": false
+      },
+      {
+        "query": "杨阳",
+        "has_more": false
+      }
+    ]
+  },
+  "meta": {
+    "count": 37
+  },
+  "_notice": {
+    "update": {
+      "command": "lark-cli update",
+      "current": "1.0.98",
+      "latest": "1.0.101",
+      "message": "lark-cli 1.0.101 available, current 1.0.98, run: lark-cli update"
+    }
+  }
+}

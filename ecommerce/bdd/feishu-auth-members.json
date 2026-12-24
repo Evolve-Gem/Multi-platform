@@ -1,0 +1,252 @@
+{
+  "source": "screenshots 2026-12-18",
+  "note": "飞书鉴权可用成员名单（去重后 open_id）",
+  "members": [
+    {
+      "name": "侯丽春",
+      "open_id": "ou_2f1ccbad30c0c3e0a35a51fb23d12e82",
+      "department": "寄卖运营部",
+      "email": "lichun.hou@atrenew.com"
+    },
+    {
+      "name": "刘振华",
+      "open_id": "ou_e385a975cd70f23450601b0d268e1d7b",
+      "department": "京东整合营销部",
+      "email": "zhenhua.liu@atrenew.com"
+    },
+    {
+      "name": "周旖旎",
+      "open_id": "ou_41bc352c478ea11c88c153a2dca5477c",
+      "department": "资本市场部",
+      "email": "yini.zhou@atrenew.com"
+    },
+    {
+      "name": "孙泽龙",
+      "open_id": "ou_2141a1b1831b52f6300514a6af618c29",
+      "department": "京东整合营销部",
+      "email": "zelong.sun@atrenew.com"
+    },
+    {
+      "name": "宋卢生",
+      "open_id": "ou_7f4230b182a599c3a8780a310f076bb4",
+      "department": "严选京东渠道运营部",
+      "email": "lusheng.song@atrenew.com"
+    },
+    {
+      "name": "常紫棋",
+      "open_id": "ou_bdab519484d876aaf3819808b11710a3",
+      "department": "直播业务部",
+      "email": "ziqi.chang@atrenew.com"
+    },
+    {
+      "name": "张晓静",
+      "open_id": "ou_9585f0476dea3e4428f4ac835d89910e",
+      "department": "寄卖运营部",
+      "email": "xiaojing.zhang@atrenew.com"
+    },
+    {
+      "name": "张琳琳",
+      "open_id": "ou_a5653c015807d6c41bf7d63237800ae3",
+      "department": "严选京东渠道运营部",
+      "email": "linlin.zhang@atrenew.com"
+    },
+    {
+      "name": "惠莉",
+      "open_id": "ou_c3232167498593fb5755e2f393c64cce",
+      "department": "京东整合营销部",
+      "email": "li.hui@atrenew.com"
+    },
+    {
+      "name": "曹鼎轩",
+      "open_id": "ou_cdf765b417241b54ac130502370501ff",
+      "department": "直播业务部",
+      "email": "dingxuan.cao@atrenew.com"
+    },
+    {
+      "name": "李凯",
+      "open_id": "ou_50943d869767b6846bfb616d78fc0bb6",
+      "department": "严选京东渠道运营部",
+      "email": "kai1009.li@atrenew.com"
+    },
+    {
+      "name": "李凯",
+      "open_id": "ou_9e0ed379f3edd9a55553d6de8d375c9d",
+      "department": "长沙万家丽广场店",
+      "email": "kai.li0904@atrenew.com"
+    },
+    {
+      "name": "李凯",
+      "open_id": "ou_8189b0d3ed4e5f02bcf46509c402d524",
+      "department": "石家庄裕华万达店",
+      "email": "kai.li0420@atrenew.com"
+    },
+    {
+      "name": "李凯阳",
+      "open_id": "ou_456a410d03227d25d952b7d8dbb8436e",
+      "department": "郑州国贸360店",
+      "email": "kaiyang.li@atrenew.com"
+    },
+    {
+      "name": "杨硕",
+      "open_id": "ou_c0346b55cc8d22b84c2266c49d88b9c8",
+      "department": "严选京东渠道运营部",
+      "email": "shuo1.yang@atrenew.com"
+    },
+    {
+      "name": "杨硕",
+      "open_id": "ou_bf94383f50f7b07348138ae46e0a473e",
+      "department": "常州龙湖天街店",
+      "email": "shuo.yang@atrenew.com"
+    },
+    {
+      "name": "杨阳",
+      "open_id": "ou_e8747e1603e78287927dd3de41364d11",
+      "department": "直播内容部",
+      "email": "yang0330.yang@atrenew.com"
+    },
+    {
+      "name": "杨阳",
+      "open_id": "ou_06558b8596d7cbbf173db842c04b74ee",
+      "department": "爱分类|",
+      "email": ""
+    },
+    {
+      "name": "杨阳",
+      "open_id": "ou_5c312f117396f968fd2a24ea656698f7",
+      "department": "硬件研发部",
+      "email": "yang.yang@atrenew.com"
+    },
+    {
+      "name": "杨阳",
+      "open_id": "ou_85b574eaff9a66f1688b97bfdd3f77a7",
+      "department": "上海莲花国际广场店",
+      "email": "yang.yang0710@atrenew.com"
+    },
+    {
+      "name": "樊畅",
+      "open_id": "ou_a61bb65192a0abfdc7ad418d616bc4f7",
+      "department": "严选京东渠道运营部",
+      "email": "aimee.fan@atrenew.com"
+    },
+    {
+      "name": "武希平",
+      "open_id": "ou_0721696920b7435665e572d92e714bdf",
+      "department": "京东整合营销部",
+      "email": "xiping.wu@atrenew.com"
+    },
+    {
+      "name": "王圣博",
+      "open_id": "ou_0f869c0ce5cc192b0b4f279eeca32be5",
+      "department": "直播业务部",
+      "email": "roy.wang@atrenew.com"
+    },
+    {
+      "name": "王洪月",
+      "open_id": "ou_27d22cac03f48e8dcab81834aeae2da0",
+      "department": "京东整合营销部",
+      "email": "hongyue0826.wang@atrenew.com"
+    },
+    {
+      "name": "王鑫",
+      "open_id": "ou_b92aaadf10a050e0f134780b6a9b4766",
+      "department": "严选京东渠道运营部",
+      "email": "xin0712.wang@atrenew.com"
+    },
+    {
+      "name": "王鑫",
+      "open_id": "ou_9368d35046222d00c28563e69af5f338",
+      "department": "B端售后审核",
+      "email": "xin.wang0606@atrenew.com"
+    },
+    {
+      "name": "王鑫",
+      "open_id": "ou_d4d46f05e0d3973eca48b3dc412049fa",
+      "department": "APP一组",
+      "email": "xin.wang0301@atrenew.com"
+    },
+    {
+      "name": "王鑫",
+      "open_id": "ou_ca0b943cd57553bf9d666d2fe20fab11",
+      "department": "自动化支持",
+      "email": "xin.wang0923@atrenew.com"
+    },
+    {
+      "name": "王鑫宇",
+      "open_id": "ou_4c938c1673949d861df5c19757d4c727",
+      "department": "成色一组",
+      "email": "xinyu1120.wang@atrenew.com"
+    },
+    {
+      "name": "王鑫悦",
+      "open_id": "ou_6d0c17c95b803308bce07f8c39d69c3d",
+      "department": "天津质检组",
+      "email": "xinyue.wang@atrenew.com"
+    },
+    {
+      "name": "王鑫澄",
+      "open_id": "ou_1f53d8a8e05a0beda44e851438a92461",
+      "department": "拍照一组",
+      "email": "xincheng.wang@atrenew.com"
+    },
+    {
+      "name": "王鑫祥",
+      "open_id": "ou_890650361e9e52226f62e62fb0ddfe21",
+      "department": "合肥上门组",
+      "email": "17855680920@atrenew.com"
+    },
+    {
+      "name": "王鑫豪",
+      "open_id": "ou_9ed792a76a97ea52db63af655b4647ec",
+      "department": "发货二组",
+      "email": "xinhao.wang1@atrenew.com"
+    },
+    {
+      "name": "王鑫鹏",
+      "open_id": "ou_6b48d6675b18a7767371589e3a423e44",
+      "department": "回收运营部",
+      "email": "xinpeng.wang@atrenew.com"
+    },
+    {
+      "name": "王鑫龙",
+      "open_id": "ou_dc9a8fa12d7ae7b422d40e35ac40aa29",
+      "department": "外观一组",
+      "email": "xinlong.wang@atrenew.com"
+    },
+    {
+      "name": "罗熠",
+      "open_id": "ou_c9502a45e079297b147999b62bd6f673",
+      "department": "品质管理部",
+      "email": "yi.luo3@atrenew.com"
+    },
+    {
+      "name": "萬紹倫",
+      "open_id": "ou_ed25ecbd35f8c4ef2416fda3849d7ff1",
+      "department": "ReRe香港",
+      "email": "roy.man@ahsdevice.com"
+    },
+    {
+      "name": "谷春迪",
+      "open_id": "ou_eb4a1b860d9ab2cf0808c517389d0d22",
+      "department": "直播内容部",
+      "email": "chundi.gu@atrenew.com"
+    },
+    {
+      "name": "郭怡宁",
+      "open_id": "ou_0a170285a9189d1ad860ae38122f1af9",
+      "department": "京东整合营销部",
+      "email": "yining.guo@atrenew.com"
+    },
+    {
+      "name": "金艺晨",
+      "open_id": "ou_318356d2ff666f8143c7fa0b161f53b4",
+      "department": "寄卖运营部",
+      "email": "yichen.jin@atrenew.com"
+    },
+    {
+      "name": "黄在中",
+      "open_id": "ou_5f9dd8a30a312ba282b533fbea748ffa",
+      "department": "直播业务部",
+      "email": "zaizhong.huang@atrenew.com"
+    }
+  ]
+}
