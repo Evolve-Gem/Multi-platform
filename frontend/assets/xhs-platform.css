@@ -349,3 +349,25 @@
 .xsp-publish-account { display: flex; align-items: center; gap: 5px; padding: 8px 9px; border-radius: 8px; font-size: 11.5px; margin-bottom: 8px; line-height: 1.5; }
 .xsp-publish-account.is-ok { background: #eefaf4; color: var(--wb-accent-ink); border: 1px solid #c3e7d5; }
 .xsp-publish-account.is-off { background: var(--wb-amber-soft); color: var(--wb-amber); border: 1px solid #f0d6a7; }
+
+/* 上游修改后：只标待重做，不自动生成 */
+.xsp-status--needs_update { background: var(--wb-amber-soft); color: var(--wb-amber); }
+.xsp-status-pill--needs_update { background: var(--wb-amber-soft); color: var(--wb-amber); }
+.xsp-node.is-stale .xsp-node-dot { color: var(--wb-amber); background: var(--wb-amber-soft); border-color: #eed9ad; }
+.xsp-node.is-stale .xsp-node-text small { color: var(--wb-amber); }
+.xsp-node.is-stale .xsp-node-text strong { color: var(--wb-ink-2); }
+
+/* 图片生成：Seedream 风格候选 */
+.xsp-style-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin: 1px 0 3px; }
+.xsp-style-head .xsp-eyebrow { font-size: 11px; }
+.xsp-style-presets { display: flex; flex-wrap: wrap; gap: 5px; margin: -2px 0 8px; }
+.xsp-style-preset { font-size: 10.5px; border: 1px solid var(--wb-line); border-radius: 999px; padding: 3px 8px; background: #fff; color: var(--wb-ink-2); }
+.xsp-style-preset:hover { border-color: #96c8b8; background: #f4fbf8; color: var(--wb-accent-ink); }
+.xsp-cand-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 9px 0 8px; }
+.xsp-cand { display: flex; flex-direction: column; gap: 4px; min-width: 0; border: 1px solid var(--wb-line-soft); border-radius: 10px; padding: 5px; background: #fff; }
+.xsp-cand.is-selected { border-color: #76bea8; background: #f3fbf8; box-shadow: 0 0 0 2px rgba(15, 122, 102, .08); }
+.xsp-cand img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 6px; display: block; background: #eef2ef; }
+.xsp-cand-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 10.5px; }
+.xsp-cand-top span { color: var(--wb-ink-3); font-size: 9px; }
+.xsp-cand small { color: var(--wb-ink-3); font-size: 9.5px; line-height: 1.45; min-height: 28px; overflow-wrap: anywhere; }
+.xsp-cand .wb-btn { width: 100%; justify-content: center; font-size: 10.5px; }

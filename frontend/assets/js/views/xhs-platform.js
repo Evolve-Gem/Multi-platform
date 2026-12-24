@@ -3,7 +3,7 @@
 import { esc, icon, api, errorDetail, showToast, fmtDateTime, onCleanup } from '../core.js';
 
 const API = '/api/wb/xhs-studio';
-const STATUS_TEXT = { generating: '制作中', ready: '待审核', failed: '制作失败', published: '已发布' };
+const STATUS_TEXT = { generating: '制作中', ready: '待审核', failed: '制作失败', published: '已发布', needs_update: '待重做' };
 const NODE_HINTS = {
   account: '按账号人设、提示词和图片模板制作',
   topic: '自动选题或业务指定选题',
@@ -15,6 +15,12 @@ const NODE_HINTS = {
   compose: '组合作品并做发布前预检',
   publish: '业务审核满意后，主动点击发布',
 };
+const STYLE_PRESETS = [
+  { label: '奶油手账', text: '奶油手账风，奶油白底、撕纸便签、纸胶带、手绘箭头，暖色拼贴，清新有生活感' },
+  { label: '极简杂志', text: '极简杂志风，大量留白、细线框、低饱和莫兰迪色，像时尚杂志编辑页' },
+  { label: '复古胶片', text: '复古胶片风，暖黄胶片颗粒、摄影暗房感、旧报纸排版，怀旧小报' },
+  { label: '暗夜科技', text: '暗夜科技风，深蓝黑底、薄荷与橙色霓虹光、玻璃拟态、几何电路线条' },
+];
 const STATUS_ICON = { done: 'check', running: '', failed: 'alert', pending: '' };
 let S = null;
 let HOST = null;
@@ -42,6 +48,7 @@ function nodeOf(w, key) { return (w.nodes || {})[key] || { status: 'pending', su
 function runningNode(w) { return Object.keys(w.nodes || {}).find((k) => nodeOf(w, k).status === 'running') || ''; }
 function failedNode(w) { return Object.keys(w.nodes || {}).find((k) => nodeOf(w, k).status === 'failed') || ''; }
 function statusLabel(s) { return STATUS_TEXT[s] || s || '—'; }
+function firstStaleNode(w) { return (w.node_order || Object.keys(w.nodes || {})).find((k) => nodeOf(w, k).status === 'stale') || 'topic'; }
 function short(v, n = 38) { const t = String(v || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
 function safeTags(w) { return (w.tags || []).map((t) => String(t).replace(/^#/, '')).filter(Boolean); }
 function validateText(w) {
@@ -74,6 +81,7 @@ export async function renderXhsPlatform(host, ctx) {
     selectedNode: 'account', tab: 'preview', carousel: 0,
     modal: '', autoFollow: false, busy: '', publishing: false, publishError: '', dupCheck: false,
     actionError: '', tplDraft: '', modelSide: '', modelQ: '', modelResults: [],
+    styleText: '', styleBusy: false, styleError: '',
     manual: null, historyOpen: false, login: null,
   };
   host.innerHTML = `<div class="wb-card xsp-loading"><span class="wb-spinner"></span>正在加载小红书平台运营…</div>`;
@@ -118,11 +126,16 @@ async function loadWork(id, syncHash = true) {
   if (w.account_id) S.accountId = w.account_id;
   S.selectedNode = w.status === 'generating'
     ? (runningNode(w) || 'topic')
-    : (w.status === 'failed' ? (failedNode(w) || 'topic') : (w.status === 'published' ? 'publish' : 'copy'));
+    : (w.status === 'failed' ? (failedNode(w) || 'topic')
+      : (w.status === 'published' ? 'publish'
+        : (w.status === 'needs_update' ? firstStaleNode(w) : 'copy')));
   S.autoFollow = w.status === 'generating';
   S.tab = 'preview';
   S.carousel = 0;
   S.tplDraft = '';
+  S.styleText = (w.design && w.design.ai_style_prompt) || '';
+  S.styleBusy = false;
+  S.styleError = '';
   S.modelSide = '';
   S.modelResults = [];
   S.modal = '';
@@ -331,6 +344,7 @@ function renderWork(w) {
         <button type="button" class="wb-btn wb-btn--primary wb-btn--sm" data-action="goto-publish" ${w.status === 'generating' ? 'disabled' : ''}>${icon('arrow-up-right')} 审核发布</button>
       </div>
     </div>
+    ${w.status === 'needs_update' ? `<div class="xsp-banner xsp-banner--warn">${icon('clock')}<div><strong>上游已修改，后续步骤还留着旧结果</strong><span>已按你的修改更新上游节点；下面的下游还没有重新生成。点「继续生成后续」才继续。</span></div><button type="button" class="wb-btn wb-btn--warn wb-btn--sm" data-action="run-stale">${icon('refresh')} 继续生成后续</button></div>` : ''}
     ${w.error ? `<div class="xsp-banner xsp-banner--bad">${icon('alert')}<div><strong>制作卡在这一步</strong><span>${esc(w.error)}</span></div>${w.status === 'failed' ? `<button type="button" class="wb-btn wb-btn--warn wb-btn--sm" data-action="retry">重试</button>` : ''}</div>` : ''}
     ${S.actionError ? `<div class="xsp-banner xsp-banner--bad">${icon('alert')}<div><strong>刚才的操作没有完成</strong><span>${esc(S.actionError)}</span></div><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="clear-error">知道了</button></div>` : ''}
     <div class="xsp-grid">
@@ -348,9 +362,8 @@ function renderFlow(w) {
   const items = order.map((key, i) => {
     const n = nodeOf(w, key);
     const st = n.status || 'pending';
-    const label = (n.label || (w.node_defs || []).find((d) => d.key === key) || {}).label || NODE_HINTS[key] ? ((n.label || (w.node_defs || []).find((d) => d.key === key) || {}).label || key) : key;
     const tip = n.summary || (st === 'running' ? '正在处理…' : NODE_HINTS[key] || '');
-    const iconHtml = st === 'done' ? icon('check', 'wb-ico--sm') : st === 'failed' ? icon('alert', 'wb-ico--sm') : st === 'running' ? '<span class="xsp-mini-spin"></span>' : `<span class="xsp-step-num">${i + 1}</span>`;
+    const iconHtml = st === 'done' ? icon('check', 'wb-ico--sm') : st === 'failed' ? icon('alert', 'wb-ico--sm') : st === 'running' ? '<span class="xsp-mini-spin"></span>' : st === 'stale' ? icon('refresh', 'wb-ico--sm') : `<span class="xsp-step-num">${i + 1}</span>`;
     return `<button type="button" class="xsp-node is-${st} ${S.selectedNode === key ? 'is-selected' : ''}" data-node="${esc(key)}" title="${esc(tip)}">
       <span class="xsp-node-dot">${iconHtml}</span>
       <span class="xsp-node-text"><strong>${esc(n.label || key)}</strong><small>${esc(st === 'failed' ? (n.error || '失败，可重试') : tip)}</small></span>
@@ -359,7 +372,7 @@ function renderFlow(w) {
   return `<div class="xsp-flow-top"><div><h3>制作流程</h3><span>${done} / ${order.length} 步完成</span></div><em>${pct}%</em></div>
     <div class="xsp-progress"><i style="width:${pct}%"></i></div>
     <div class="xsp-flow-list">${items}</div>
-    <div class="xsp-flow-foot">${icon('info', 'wb-ico--sm')} 点任一步骤，在右侧调整它。重跑只影响受影响的下游节点。</div>`;
+    <div class="xsp-flow-foot">${icon('info', 'wb-ico--sm')} 点任一步骤可调整。改上游只标“待重做”，点顶部「继续生成后续」才真正生成。</div>`;
 }
 
 function renderCenter(w) {
@@ -468,6 +481,9 @@ function renderAdjust(w) {
   }
   if (w.status === 'published') {
     return `${nodeHeader(key)}<div class="xsp-lock">${icon('check')} 这篇作品已经发布。<p>为避免线上内容与后台不一致，已发布作品不能继续改；请新建一条作品。</p></div>${key === 'publish' ? renderPublishNode(w) : ''}`;
+  }
+  if (nodeOf(w, key).status === 'stale') {
+    return `${nodeHeader(key)}<div class="xsp-lock">${icon('clock')} 这个节点待重做<p>上游内容已经修改，下面还是旧结果。请先点顶部的「继续生成后续」，再按新内容修改这一步。</p><button type="button" class="wb-btn wb-btn--warn wb-btn--sm" data-action="run-stale">${icon('refresh')} 继续生成后续</button></div>`;
   }
   try {
     switch (key) {
@@ -593,19 +609,48 @@ function renderAnalysisNode(w) {
 }
 
 function renderImagesNode(w) {
-  const d = w.design || {}; const cover = d.cover || {}; const tpls = w.template_labels || { paper: '纸感编辑部', night: '暗夜硬核', mint: '薄荷参数派' };
-  const curTpl = S.tplDraft || w.template || d.template || 'paper';
-  return `<div class="xsp-tpl-grid">${Object.entries(tpls).map(([k, v]) => `<label class="xsp-tpl"><input type="radio" name="xspTpl" value="${esc(k)}" ${curTpl === k ? 'checked' : ''} /><span class="xsp-tpl-swatch xsp-tpl-swatch--${esc(k)}"></span><span>${esc(v)}</span></label>`).join('')}</div>
-    <label class="xsp-field"><span>修改意见 <small>（选填）</small></span><textarea id="xspImgFeedback" rows="2" placeholder="如：深色一点、标题大一点、简洁一点">${esc(d.feedback || '')}</textarea></label>
-    <p class="xsp-hint">${icon('info', 'wb-ico--sm')} 页面内可应用：深色/浅色/薄荷、标题大/小、简洁模式。其他意见可以配合换模板。</p>
-    ${(d.feedback_applied || []).length ? `<div class="xsp-applied">${icon('check', 'wb-ico--sm')} 已应用：${esc(d.feedback_applied.join('；'))}</div>` : ''}
-    <div class="xsp-btn-row"><button type="button" class="wb-btn wb-btn--primary wb-btn--sm" data-action="regenerate-images">${icon('refresh')} 按模板 / 意见重生成图片</button><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="regenerate-cover">${icon('refresh')} 只重新生成封面</button></div>
+  const d = w.design || {}; const cover = d.cover || {};
+  const tpls = w.template_labels || { paper: '纸感编辑部', night: '暗夜硬核', mint: '薄荷参数派' };
+  const mode = d.style_mode === 'ai' ? 'ai' : 'template';
+  const selected = d.ai_style || {};
+  const busy = !!S.styleBusy;
+  const promptText = (typeof S.styleText === 'string') ? S.styleText : (d.ai_style_prompt || '');
+  const cands = Array.isArray(w.style_candidates) ? w.style_candidates : [];
+  const run = w.style_last_run || {};
+  const curTpl = mode === 'ai' ? '' : (S.tplDraft || w.template || d.template || 'paper');
+  const presets = STYLE_PRESETS.map((p) => `<button type="button" class="xsp-style-preset" data-action="style-preset" data-style-text="${esc(p.text)}">${esc(p.label)}</button>`).join('');
+  const candHtml = cands.map((c) => {
+    const sel = mode === 'ai' && selected.id === c.id;
+    return `<div class="xsp-cand ${sel ? 'is-selected' : ''}">
+      <img src="${esc(c.url || '')}" alt="${esc(c.label || '风格候选')}" loading="lazy" />
+      <div class="xsp-cand-top"><strong>${esc(c.label || '候选')}</strong><span>${esc(c.width || '')}×${esc(c.height || '')}</span></div>
+      <small title="${esc(c.style_text || '')}">${esc(short(c.style_text || '', 24))}</small>
+      <button type="button" class="wb-btn wb-btn--${sel ? 'soft' : 'ghost'} wb-btn--sm" data-action="style-select" data-style-id="${esc(c.id)}" ${busy ? 'disabled' : ''}>${sel ? '已选用 · 点击重画' : '用这个风格'}</button>
+    </div>`;
+  }).join('');
+  return `<div class="xsp-style-head"><span class="xsp-eyebrow">${icon('spark', 'wb-ico--sm')} AI 风格图 · Seedream 5.5</span>${mode === 'ai' ? '<span class="xsp-login-pill is-ok">当前使用 AI 风格</span>' : ''}</div>
+    <p class="xsp-prose">① 写一句你想要的风格 → ② Seedream 生成 2 张背景候选 → ③ 选一张后重画。<b>AI 只画风格背景；手机用图库真实白底图，参数、价格、来源由程序叠字</b>，不会让模型编数字。</p>
+    <label class="xsp-field"><span>想要什么图片风格 <small>（必填，可自己写）</small></span><textarea id="xspStyleText" rows="3" placeholder="如：奶油手账风，暖色拼贴，纸胶带和便签，暖白底…" ${busy ? 'disabled' : ''}>${esc(promptText)}</textarea></label>
+    <div class="xsp-style-presets">${presets}</div>
+    <button type="button" class="wb-btn wb-btn--primary wb-btn--sm" data-action="style-generate" ${busy ? 'disabled' : ''}>${busy ? '<span class="xsp-mini-spin"></span>' : icon('spark')} ${busy ? 'Seedream 正在生成 2 张候选（约 20–40 秒）…' : '用 Seedream 生成 2 张风格候选'}</button>
+    ${S.styleError ? `<div class="xsp-banner xsp-banner--bad">${icon('alert')}<div><span>${esc(S.styleError)}</span></div></div>` : ''}
+    ${run.errors && run.errors.length ? `<p class="xsp-hint">${icon('info', 'wb-ico--sm')} 本次成功 ${esc(run.succeeded)} / ${esc(run.requested)} 张。${esc(run.errors[0])}</p>` : ''}
+    ${cands.length ? `<div class="xsp-cand-grid">${candHtml}</div>` : '<p class="xsp-muted">还没有风格候选。写一句描述再点生成。</p>'}
+    ${mode === 'ai' && selected.id ? `<div class="xsp-applied">${icon('check', 'wb-ico--sm')} 当前使用：${esc(selected.label || selected.id)} · ${esc(selected.style_text || '')}</div>` : ''}
+    <details class="xsp-details"><summary>固定模板（兜底 / 不调用模型，可直接改动）</summary>
+      <div class="xsp-tpl-grid">${Object.entries(tpls).map(([k, v]) => `<label class="xsp-tpl"><input type="radio" name="xspTpl" value="${esc(k)}" ${curTpl === k ? 'checked' : ''} /><span class="xsp-tpl-swatch xsp-tpl-swatch--${esc(k)}"></span><span>${esc(v)}</span></label>`).join('')}</div>
+      <label class="xsp-field"><span>修改意见 <small>（选填）</small></span><textarea id="xspImgFeedback" rows="2" placeholder="如：深色一点、标题大一点、简洁一点">${esc(d.feedback || '')}</textarea></label>
+      <p class="xsp-hint">${icon('info', 'wb-ico--sm')} 选固定模板会离开 AI 风格；这里可应用深色/浅色/薄荷、大字/小字、简洁模式。</p>
+      ${(d.feedback_applied || []).length ? `<div class="xsp-applied">${icon('check', 'wb-ico--sm')} 已应用：${esc(d.feedback_applied.join('；'))}</div>` : ''}
+      <div class="xsp-btn-row"><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="regenerate-images">${icon('refresh')} 用所选固定模板重画图片</button></div>
+    </details>
     <details class="xsp-details"><summary>封面文字（可改后单独重生成封面）</summary>
       <label class="xsp-field"><span>上方小标签</span><input type="text" id="xspCoverKicker" value="${esc(cover.kicker || '')}" /></label>
       <label class="xsp-field"><span>封面大标题</span><textarea id="xspCoverHeadline" rows="2">${esc(cover.headline || '')}</textarea></label>
       <label class="xsp-field"><span>副标题</span><input type="text" id="xspCoverSubline" value="${esc(cover.subline || '')}" /></label>
+      <div class="xsp-btn-row"><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="regenerate-cover">${icon('refresh')} 只重新生成封面</button></div>
     </details>
-    <p class="xsp-hint">${icon('info', 'wb-ico--sm')} 只换封面不会改动两张对比图；换模板会重画全部图片。</p>`;
+    <p class="xsp-hint">${icon('info', 'wb-ico--sm')} 只换封面不会改动两张对比图；换 AI 风格或模板会重画全部图片。AI 背景由 Seedream 生成，文字、参数与真实手机图始终由程序叠字。</p>`;
 }
 
 function renderCopyNode(w) {
@@ -754,6 +799,7 @@ function onInput(e) {
   if (t.dataset.manualField) S.manual.form[t.dataset.manualField] = t.value;
   if (t.dataset.manualQuery) S.manual.queries[t.dataset.manualQuery] = t.value;
   if (t.dataset.modelQuery) S.modelQ = t.value;
+  if (t.id === 'xspStyleText') S.styleText = t.value;
 }
 
 function onChange(e) {
@@ -843,7 +889,8 @@ async function doRegenerate(node, payload = {}) {
   S.work = w;
   S.selectedNode = node === 'cover' ? 'images' : node;
   renderAll();
-  startPoll();
+  if (w.status === 'generating') startPoll();
+  else if (w.status === 'needs_update') showToast('已更新上游，后续步骤待重做；点「继续生成后续」才继续', 'info', 3800);
 }
 
 async function doModelSearch() {
@@ -931,6 +978,7 @@ async function onClick(e) {
       else if (S.modal && !S.publishing) { S.modal = ''; renderAll(); }
       return;
     }
+    if (S.styleBusy) { showToast('Seedream 正在生成风格候选，请稍候…', 'info', 1800); return; }
     const el = e.target.closest ? e.target.closest('[data-action],[data-node],[data-tab],[data-image-dot]') : null;
     if (!el) return;
     if (el.dataset.node) {
@@ -942,6 +990,40 @@ async function onClick(e) {
     if (act === 'start') { await doStart(); return; }
     if (act === 'reload-page') { location.reload(); return; }
     if (act === 'clear-error') { S.actionError = ''; renderAll(); return; }
+    if (act === 'style-preset') { S.styleText = el.dataset.styleText || ''; renderAll(); return; }
+    if (act === 'style-generate') {
+      const ta = document.getElementById('xspStyleText');
+      const txt = (ta ? ta.value : (S.styleText || '')).trim();
+      if (!txt) { showToast('先写一句你想要的图片风格', 'info'); return; }
+      S.styleText = txt; S.styleBusy = true; S.styleError = ''; S.autoFollow = false; renderAll();
+      try {
+        const w = await api(`${API}/works/${encodeURIComponent(S.work.id)}/style/generate`, { method: 'POST', body: { style_text: txt, count: 2 }, timeout: 300000 });
+        if (!alive) return;
+        S.work = w; S.styleBusy = false; renderAll();
+        const run = w.style_last_run || {};
+        if (run.errors && run.errors.length) showToast(`生成成功 ${run.succeeded}/${run.requested} 张（其余失败在右侧）`, 'info', 5000);
+        else showToast('Seedream 风格候选已生成，挑一张“用这个风格”', 'ok', 3600);
+      } catch (e) {
+        if (!alive) return;
+        S.styleBusy = false; S.styleError = errorDetail(e, 'Seedream 风格候选生成失败'); renderAll(); showToast(S.styleError, 'error', 5200);
+      }
+      return;
+    }
+    if (act === 'style-select') {
+      const sid = el.dataset.styleId || ''; if (!sid) return;
+      S.styleBusy = true; S.styleError = ''; renderAll();
+      try {
+        const w = await api(`${API}/works/${encodeURIComponent(S.work.id)}/style/select`, { method: 'POST', body: { style_id: sid }, timeout: 60000 });
+        if (!alive) return;
+        S.work = w; S.styleBusy = false; S.selectedNode = 'images'; S.autoFollow = false; renderAll();
+        if (w.status === 'generating') startPoll();
+        showToast('已选用这张 AI 风格，正在重画封面和对比页', 'ok', 3000);
+      } catch (e) {
+        if (!alive) return;
+        S.styleBusy = false; S.styleError = errorDetail(e, '切换 AI 风格失败'); renderAll(); showToast(S.styleError, 'error', 5000);
+      }
+      return;
+    }
     if (act === 'manual-open') { S.manual = manualDefault(); S.modal = 'manual'; renderAll(); return; }
     if (act === 'history-open') { await refreshWorks(); S.modal = 'history'; renderAll(); return; }
     if (act === 'modal-close') {
@@ -971,11 +1053,9 @@ async function onClick(e) {
       return;
     }
     if (act === 'open-work') {
-      const id = el.dataset.workId; const w = await api(`${API}/works/${encodeURIComponent(id)}`);
+      const id = el.dataset.workId;
       await loadWork(id, true); S.modal = '';
-      S.selectedNode = w.status === 'generating' ? (runningNode(w) || 'topic') : (w.status === 'failed' ? (failedNode(w) || 'topic') : (w.status === 'published' ? 'publish' : 'copy'));
-      S.autoFollow = w.status === 'generating';
-      renderAll(); if (w.status === 'generating') startPoll(); return;
+      renderAll(); if (S.work && S.work.status === 'generating') startPoll(); return;
     }
     if (act === 'img-prev' || act === 'img-next') {
       const w = S.work; const n = (w.images || []).length;
@@ -989,10 +1069,18 @@ async function onClick(e) {
       renderAll(); if (w.status === 'generating') startPoll(); else showToast('已重试', 'info');
       return;
     }
+    if (act === 'run-stale') {
+      const w = await api(`${API}/works/${encodeURIComponent(S.work.id)}/continue`, { method: 'POST', timeout: 60000 });
+      S.work = w; S.autoFollow = true; S.actionError = ''; S.dupCheck = false;
+      const rk = runningNode(w); if (rk) S.selectedNode = rk;
+      renderAll();
+      if (w.status === 'generating') startPoll();
+      return;
+    }
     if (act === 'reroll-topic') { await doRegenerate('topic'); return; }
     if (act === 'pick-topic') {
       const tid = el.dataset.topicId;
-      if (tid) { S.autoFollow = false; const w = await api(`${API}/works/${encodeURIComponent(S.work.id)}/regenerate`, { method: 'POST', body: { node: 'topic', topic_id: tid }, timeout: 60000 }); S.work = w; S.selectedNode = 'topic'; renderAll(); startPoll(); }
+      if (tid) await doRegenerate('topic', { topic_id: tid });
       return;
     }
     if (act === 'model-open') { S.modelSide = el.dataset.side; S.modelQ = ''; S.modelResults = []; S.modelSearched = false; renderAll(); return; }
@@ -1000,17 +1088,18 @@ async function onClick(e) {
     if (act === 'model-pick') {
       const side = el.dataset.side; const mid = el.dataset.mid;
       S.modelSide = ''; S.modelResults = []; S.autoFollow = false;
-      const w = await api(`${API}/works/${encodeURIComponent(S.work.id)}/regenerate`, { method: 'POST', body: { node: 'models', side, model_id: mid }, timeout: 180000 });
-      S.work = w; S.selectedNode = 'models'; renderAll(); startPoll(); return;
+      await doRegenerate('models', { side, model_id: mid });
+      return;
     }
     if (act === 'save-price') {
       const w = S.work;
       const p = { left_price: (document.getElementById('xspPriceL') || {}).value || '', right_price: (document.getElementById('xspPriceR') || {}).value || '', price_as_of: (document.getElementById('xspPriceAsOf') || {}).value || '', price_source: (document.getElementById('xspPriceSource') || {}).value || '' };
       let saved = await api(`${API}/works/${encodeURIComponent(w.id)}`, { method: 'PATCH', body: p, timeout: 30000 });
       S.work = saved;
-      if (saved.title && saved.body) {
+      if (saved.status === 'ready' && saved.title && saved.body) {
         saved = await api(`${API}/works/${encodeURIComponent(w.id)}/regenerate`, { method: 'POST', body: { node: 'copy', target: 'body', feedback: '价格信息已更新，请按新的价格事实重写正文，标题和话题保持。' }, timeout: 60000 });
-        S.work = saved; S.autoFollow = false; S.selectedNode = 'copy'; renderAll(); startPoll();
+        S.work = saved; S.autoFollow = false; S.selectedNode = 'copy'; renderAll();
+        if (saved.status === 'generating') startPoll();
       } else { renderAll(); }
       showToast('价格已保存', 'ok'); return;
     }
@@ -1027,17 +1116,17 @@ async function onClick(e) {
       return;
     }
     if (act === 'regenerate-images') {
-      const tpl = (HOST.querySelector('input[name="xspTpl"]:checked') || {}).value || S.work.template || 'paper';
+      const picked = HOST.querySelector('input[name="xspTpl"]:checked');
+      if (!picked) { showToast('先在「固定模板」里选一个模板，再应用', 'info'); return; }
       const fb = (document.getElementById('xspImgFeedback') || {}).value || '';
       const cov = coverInputs();
-      await doRegenerate('images', { template: tpl, feedback: fb, cover: cov });
+      await doRegenerate('images', { template: picked.value, feedback: fb, cover: cov });
       return;
     }
     if (act === 'regenerate-cover') {
-      const tpl = (HOST.querySelector('input[name="xspTpl"]:checked') || {}).value || S.work.template || 'paper';
       const fb = (document.getElementById('xspImgFeedback') || {}).value || '';
       const cov = coverInputs();
-      await doRegenerate('cover', { template: tpl, feedback: fb, cover: cov });
+      await doRegenerate('cover', { feedback: fb, cover: cov });
       return;
     }
     if (act === 'save-copy') {
@@ -1051,7 +1140,9 @@ async function onClick(e) {
       const fb = (document.getElementById('xspCopyFeedback') || {}).value || '';
       S.autoFollow = false;
       const w = await api(`${API}/works/${encodeURIComponent(S.work.id)}/regenerate`, { method: 'POST', body: { node: 'copy', target, feedback: fb }, timeout: 120000 });
-      S.work = w; S.selectedNode = 'copy'; renderAll(); startPoll(); return;
+      S.work = w; S.selectedNode = 'copy'; renderAll();
+      if (w.status === 'generating') startPoll();
+      return;
     }
     if (act === 'publish-confirm') { await publishConfirm(); return; }
     if (act === 'video-carry') { await videoCarry(); return; }
