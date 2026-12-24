@@ -184,7 +184,7 @@ function postersHtml(job) {
   return `<section class="wb-card">
     <div class="wb-posters-head"><h3>${icon('gallery')}${posterTitle} <span class="wb-count" style="font-size:11px;font-weight:600;color:var(--wb-ink-3);background:#f1f5f3;border-radius:99px;padding:1px 7px">${images.length}</span></h3><span>单图预览大图 / 下载原图 · ${dimNote}</span></div>
     <div class="wb-posters">${cards}</div>
-    <p class="wb-review-hint" style="margin-top:10px">${icon('info')} 点击图片可放大预览；「下载」保存 PNG 原图。${images.some((i) => i.key === 'reused_compare') ? '末尾的复用对比图来自「参数对比制作」带入的对比输出。' : ''}</p>
+    <p class="wb-review-hint" style="margin-top:10px">${icon('info')} 点击图片可放大预览；「下载」保存 PNG 原图。${images.some((i) => i.key === 'reused_compare') ? '末尾的复用对比图来自「小红书平台运营」带入的对比输出。' : ''}</p>
   </section>`;
 }
 
@@ -504,7 +504,7 @@ export async function renderXhsVideo(root, ctx) {
     if (state.carryError) {
       el.innerHTML = `<div class="wb-carry wb-carry--error">
         <div class="wb-carry-head"><span class="wb-badge wb-badge--err">${icon('alert')}带入失败</span><span class="wb-carry-sub">${esc(state.carryId || '')}</span><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-carry-retry>${icon('refresh')} 重试</button></div>
-        <div class="wb-carry-body"><div class="wb-carry-info"><div class="wb-carry-models">没能读取这次带入的对比结果</div><div class="wb-carry-summary" style="color:var(--wb-red)">${esc(state.carryError)}</div><div class="wb-carry-note">${icon('info')} 可以重试、回到小红书平台运营重新生成，或者直接移除带入、手动选择机型。</div><div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap"><a class="wb-btn wb-btn--primary wb-btn--sm" href="#/xhs/compare">去小红书平台运营 ${icon('arrow-right')}</a><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-carry-remove>不使用带入</button></div></div></div>
+        <div class="wb-carry-body"><div class="wb-carry-info"><div class="wb-carry-models">没能读取这次带入的对比结果</div><div class="wb-carry-summary" style="color:var(--wb-red)">${esc(state.carryError)}</div><div class="wb-carry-note">${icon('info')} 可以重试、回到小红书平台运营重新生成，或者直接移除带入、手动选择机型。</div><div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap"><a class="wb-btn wb-btn--primary wb-btn--sm" href="#/xhs/platform">去小红书平台运营 ${icon('arrow-right')}</a><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-carry-remove>不使用带入</button></div></div></div>
       </div>`;
       el.querySelector('[data-carry-retry]')?.addEventListener('click', () => loadCarry());
       el.querySelector('[data-carry-remove]')?.addEventListener('click', () => { detachCarry('已移除带入的对比结果，可手动选择机型'); updateCreateBtn(); paintCreateError(); });
@@ -517,7 +517,7 @@ export async function renderXhsVideo(root, ctx) {
       ? `<button type="button" class="wb-carry-img" data-carry-preview data-url="${esc(c.image_url)}" data-label="${esc((c.left || '') + ' vs ' + (c.right || '') + ' · 带入对比图')}" title="点击预览带入的对比图" aria-label="预览带入的对比图"><img src="${esc(c.image_url)}" alt="带入的对比图" loading="lazy"></button>`
       : `<span class="wb-carry-img wb-carry-img--empty">${icon('compare')}</span>`;
     el.innerHTML = `<div class="wb-carry">
-      <div class="wb-carry-head"><span class="wb-badge wb-badge--jade">${icon('check')}已带入对比结果</span><span class="wb-carry-sub">来自「参数对比制作」· ${esc(fmtDateTime(c.created_at, { short: true }))}</span><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-carry-remove>移除带入</button></div>
+      <div class="wb-carry-head"><span class="wb-badge wb-badge--jade">${icon('check')}已带入对比结果</span><span class="wb-carry-sub">来自「小红书平台运营」· ${esc(fmtDateTime(c.created_at, { short: true }))}</span><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-carry-remove>移除带入</button></div>
       <div class="wb-carry-body">
         ${img}
         <div class="wb-carry-info">
@@ -785,7 +785,7 @@ export async function renderXhsVideo(root, ctx) {
         return;
       }
       if (state.isDetail || state.carryId) { el.innerHTML = ''; return; }
-      el.innerHTML = `<div class="wb-card">${emptyBlock({ iconName: 'video', title: '选择两款机型，生成第一条小红书图文视频', desc: '从上方选择主型号与对比型号，或先在小红书平台运营生成作品后点击「带入图文视频」带入。生成过程约 6 个阶段，完成后可在这里预览四图与成片并审核。', action: '<a class="wb-btn wb-btn--ghost wb-btn--sm" href="#/xhs/compare">去小红书平台运营 ' + icon('arrow-right') + '</a>' })}</div>`;
+      el.innerHTML = `<div class="wb-card">${emptyBlock({ iconName: 'video', title: '选择两款机型，生成第一条小红书图文视频', desc: '从上方选择主型号与对比型号，或先在小红书平台运营生成作品后点击「带入图文视频」带入。生成过程约 6 个阶段，完成后可在这里预览四图与成片并审核。', action: '<a class="wb-btn wb-btn--ghost wb-btn--sm" href="#/xhs/platform">去小红书平台运营 ' + icon('arrow-right') + '</a>' })}</div>`;
       return;
     }
     el.innerHTML = jobDetailHtml(state, state.job);
