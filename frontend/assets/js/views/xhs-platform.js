@@ -71,8 +71,8 @@ export async function renderXhsPlatform(host, ctx) {
   ensureCss();
   S = {
     accounts: [], accountId: '', topics: [], works: [], work: null,
-    selectedNode: 'account', tab: 'preview', carousel: 0, mcp: null,
-    modal: '', autoFollow: false, busy: '', publishing: false, publishError: '',
+    selectedNode: 'account', tab: 'preview', carousel: 0,
+    modal: '', autoFollow: false, busy: '', publishing: false, publishError: '', dupCheck: false,
     actionError: '', tplDraft: '', modelSide: '', modelQ: '', modelResults: [],
     manual: null, historyOpen: false, login: null,
   };
@@ -106,7 +106,6 @@ export async function renderXhsPlatform(host, ctx) {
     }
     if (!alive) return;
     renderAll();
-    refreshMcp().then(() => { if (alive) renderAll(); });
     if (S.work && S.work.status === 'generating') startPoll();
   } catch (e) {
     host.innerHTML = `<div class="wb-card xsp-loading"><strong>小红书平台运营加载失败</strong><p>${esc(errorDetail(e, '接口请求失败'))}</p><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="reload-page">${icon('refresh')} 重新加载</button></div>`;
@@ -129,6 +128,7 @@ async function loadWork(id, syncHash = true) {
   S.modal = '';
   S.actionError = '';
   S.publishError = '';
+  S.dupCheck = false;
   if (syncHash) history.replaceState(null, '', '#/xhs/platform?work=' + encodeURIComponent(id));
 }
 
@@ -139,60 +139,76 @@ async function refreshWorks() {
   } catch (_) { /* 列表刷新失败不影响当前作品 */ }
 }
 
-async function refreshMcp() {
-  if (!S.accountId) return;
+async function refreshAccounts() {
   try {
-    S.mcp = await api(`${API}/mcp/status?account_id=${encodeURIComponent(S.accountId)}`);
+    const r = await api(`${API}/accounts`);
+    S.accounts = r.items || [];
+  } catch (_) { /* 账号列表刷新失败不阻断当前作品 */ }
+}
+
+async function switchAccount(id) {
+  if (!id || id === S.accountId) return;
+  stopLoginPoll();
+  S.accountId = id; S.work = null; S.modal = ''; S.selectedNode = 'account';
+  S.topics = []; S.works = []; S.login = null; S.actionError = '';
+  renderAll();
+  const acc = (S.accounts || []).find((a) => a.id === id);
+  if (acc && acc.logged_in) {
+    try { await api(`${API}/accounts/${encodeURIComponent(id)}/activate`, { method: 'POST', timeout: 60000 }); }
+    catch (e) { S.actionError = errorDetail(e, '账号登录态切换失败'); showToast(S.actionError, 'error', 5000); }
+  }
+  await loadAccountScope(id);
+}
+
+async function loadAccountScope(id) {
+  try {
+    const [tp, ws] = await Promise.all([
+      api(`${API}/topics?account_id=${encodeURIComponent(id)}`),
+      api(`${API}/works?account_id=${encodeURIComponent(id)}&limit=60`),
+    ]);
+    if (!alive || S.accountId !== id) return;
+    S.topics = tp.items || []; S.works = ws.items || [];
+    if (S.works[0]) await loadWork(S.works[0].id, false);
+    else { S.work = null; S.selectedNode = 'account'; }
+    if (alive) { renderAll(); if (S.work && S.work.status === 'generating') startPoll(); }
   } catch (e) {
-    S.mcp = { ok: false, message: errorDetail(e, '发布服务状态获取失败') };
+    if (!alive) return;
+    S.actionError = errorDetail(e, '账号数据读取失败');
+    renderAll();
   }
 }
 
 function stopLoginPoll() { clearTimeout(loginTimer); loginTimer = 0; }
 
-async function openLoginModal() {
-  S.login = { img: '', loading: true, error: '', needReset: !!(S.mcp && S.mcp.is_logged_in && !S.mcp.account_match) };
+function scanKey(scan) {
+  return [scan && scan.status, scan && scan.message, scan && scan.account_id, scan && scan.img ? 1 : 0].join('|');
+}
+
+async function openAccountScan(intent = 'login') {
+  stopLoginPoll();
+  S.login = { intent: intent === 'new' ? 'new' : 'login', scan: { status: 'generating', message: '正在准备二维码…' }, lastKey: '' };
   S.modal = 'login';
+  if (S.work) S.selectedNode = 'account';
   renderAll();
-  await refreshMcp();
-  S.login.needReset = !!(S.mcp && S.mcp.is_logged_in && !S.mcp.account_match);
-  S.login.loading = false;
-  if (alive) renderAll();
-  if (!S.login.needReset) await fetchLoginQr();
+  await startAccountScan(false);
 }
 
-async function fetchLoginQr() {
+async function startAccountScan(force = false) {
   stopLoginPoll();
-  S.login = { ...(S.login || {}), img: '', loading: true, error: '', needReset: false };
+  if (!S.login) S.login = { intent: 'login' };
+  S.login.scan = { status: 'generating', message: force ? '正在重新生成二维码（约 6–10 秒）…' : '正在生成二维码（约 6–10 秒）…' };
+  S.login.lastKey = '';
   renderAll();
   try {
-    const r = await api(`${API}/mcp/qrcode`, { timeout: 90000 });
-    if (r.is_logged_in) {
-      await refreshMcp();
-      if (S.mcp && S.mcp.ok) { S.login = null; S.modal = ''; renderAll(); showToast('登录成功', 'ok'); return; }
-      S.login.error = '发布服务已经登录，但账号不匹配；请关闭后重新选择「切换账号」。';
-    } else if (r.img) {
-      S.login.img = r.img;
-      startLoginPoll();
-    } else {
-      S.login.error = '发布服务没有返回二维码，请稍后重试。';
-    }
+    const r = await api(`${API}/accounts/scan/start`, { method: 'POST', body: { force: !!force }, timeout: 30000 });
+    if (!alive || !S.login || S.modal !== 'login') return;
+    S.login.scan = r.scan || { status: 'error', message: '没有返回扫码状态' };
+    S.login.lastKey = scanKey(S.login.scan);
+    renderAll();
+    if (['generating', 'waiting', 'detected'].includes(S.login.scan.status)) startLoginPoll();
   } catch (e) {
-    S.login.error = errorDetail(e, '获取二维码失败');
-  }
-  S.login.loading = false;
-  if (alive) renderAll();
-}
-
-async function resetLoginAndQr() {
-  stopLoginPoll();
-  S.login = { ...(S.login || {}), loading: true, error: '', img: '', needReset: false };
-  renderAll();
-  try {
-    await api(`${API}/mcp/login/reset`, { method: 'POST', timeout: 60000 });
-    await fetchLoginQr();
-  } catch (e) {
-    S.login.loading = false; S.login.needReset = true; S.login.error = errorDetail(e, '清除登录失败');
+    if (!S.login) return;
+    S.login.scan = { status: 'error', message: errorDetail(e, '获取二维码失败') };
     if (alive) renderAll();
   }
 }
@@ -200,17 +216,54 @@ async function resetLoginAndQr() {
 function startLoginPoll() {
   stopLoginPoll();
   const tick = async () => {
-    if (!alive || S.modal !== 'login') return;
+    if (!alive || S.modal !== 'login' || !S.login) return;
     try {
-      await refreshMcp();
-      if (S.mcp && S.mcp.ok) {
-        S.login = null; S.modal = ''; stopLoginPoll(); renderAll(); showToast('登录成功，账号已匹配', 'ok', 3000);
-        return;
-      }
+      const r = await api(`${API}/accounts/scan/current`, { timeout: 15000 });
+      if (!alive || S.modal !== 'login' || !S.login) return;
+      const scan = r.scan;
+      if (!scan) { S.login.scan = { status: 'error', message: '扫码状态已丢失，请重新生成二维码' }; S.login.lastKey = ''; renderAll(); return; }
+      S.login.scan = scan;
+      const k = scanKey(scan);
+      if (k !== S.login.lastKey) { S.login.lastKey = k; renderAll(); }
+      if (scan.status === 'ready') { await finishAccountLogin(scan); return; }
+      if (['error', 'expired', 'cancelled'].includes(scan.status)) return;
     } catch (_) { /* 下一轮再查 */ }
-    loginTimer = setTimeout(tick, 3000);
+    loginTimer = setTimeout(tick, 450);
   };
-  loginTimer = setTimeout(tick, 3000);
+  loginTimer = setTimeout(tick, 400);
+}
+
+async function finishAccountLogin(scan) {
+  stopLoginPoll();
+  S.login = null; S.modal = ''; S.publishError = '';
+  await refreshAccounts();
+  const id = String(scan.account_id || '');
+  if (id) {
+    const changed = id !== S.accountId;
+    S.accountId = id;
+    if (changed) {
+      S.work = null; S.topics = []; S.works = [];
+      renderAll();
+      await loadAccountScope(id);
+    } else {
+      await refreshWorks();
+      S.selectedNode = 'account';
+      renderAll();
+    }
+  } else { renderAll(); }
+  if (scan.message) showToast(scan.message, 'ok', 4000);
+}
+
+async function closeLoginModal() {
+  const sc = (S.login && S.login.scan) || {};
+  if (sc.status === 'detected') { showToast('账号资料正在同步，请稍等…', 'info'); return; }
+  stopLoginPoll();
+  if (sc.status === 'generating' || sc.status === 'waiting') {
+    try { await api(`${API}/accounts/scan/cancel`, { method: 'POST', timeout: 30000 }); } catch (_) {}
+    await refreshAccounts();
+  }
+  S.login = null; S.modal = '';
+  if (alive) renderAll();
 }
 
 /* ---------------- 渲染 ---------------- */
@@ -236,7 +289,7 @@ function renderHero() {
     </div>
     <div class="xsp-hero-cta">
       <div class="xsp-hero-account">
-        <span class="xsp-avatar">拍</span>
+        <span class="xsp-avatar">${esc((acc.name || "小").slice(0, 1))}</span>
         <div><label for="xspAccount">运营账号</label><select id="xspAccount">${(S.accounts || []).map((a) => `<option value="${esc(a.id)}" ${a.id === S.accountId ? 'selected' : ''}>${esc(a.name)} · ${esc(a.xhs_id || '')}</option>`).join('')}</select></div>
       </div>
       <div class="xsp-hero-btns">
@@ -244,7 +297,7 @@ function renderHero() {
         <button type="button" class="wb-btn wb-btn--ghost" data-action="manual-open">${icon('doc')} 指定选题</button>
         <button type="button" class="wb-btn wb-btn--ghost" data-action="history-open">${icon('folder')} 历史作品${works ? ` <span class="xsp-count">${works}</span>` : ''}</button>
       </div>
-      <div class="xsp-hero-meta"><span class="xsp-mcp-dot ${S.mcp && S.mcp.ok ? 'is-ok' : (S.mcp ? 'is-warn' : 'is-muted')}"></span>${esc(S.mcp ? mcpInline(S.mcp) : '发布服务检查中…')}<span class="xsp-hero-sep">·</span><span>${esc(acc.xhs_id || '')}</span></div>
+      <div class="xsp-hero-meta"><span class="xsp-mcp-dot ${acc.logged_in ? 'is-ok' : 'is-warn'}"></span>${acc.logged_in ? '账号已登录 · 可直接发布' : '账号未登录 · 到「账号定位」扫码'}<span class="xsp-hero-sep">·</span><span>${esc(acc.xhs_id || '')}</span></div>
     </div>
   </section>`;
 }
@@ -257,6 +310,7 @@ function renderWelcome() {
     <p>点一次「开始制作」，AI 会自动选一个当前账号的选题，读图库真实参数、生成对比图和文案；制作完成后先在这里预览，再审核发布。</p>
     <div class="xsp-welcome-actions"><button type="button" class="wb-btn wb-btn--primary" data-action="start">${icon('spark')} 开始制作</button><button type="button" class="wb-btn wb-btn--ghost" data-action="manual-open">${icon('doc')} 指定机型和选题</button></div>
     ${tlist ? `<div class="xsp-welcome-topics"><div class="xsp-welcome-kicker">选题库 · 来自业务素材库</div><ul>${tlist}</ul></div>` : '<div class="xsp-welcome-topics">当前账号没有手机选题，请用「指定选题」手动选机型。</div>'}
+    <div class="xsp-welcome-accounts"><div class="xsp-welcome-kicker">托管账号 · 扫码登录 / 新增</div>${renderManagedAccounts()}</div>
   </div>`;
 }
 
@@ -272,8 +326,9 @@ function renderWork(w) {
       </div>
       <div class="xsp-work-actions">
         ${w.status === 'failed' ? `<button type="button" class="wb-btn wb-btn--warn wb-btn--sm" data-action="retry">${icon('refresh')} 失败重试</button>` : ''}
+        ${(w.status !== 'generating' && w.status !== 'published') ? `<button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="restart-confirm">${icon('refresh')} 清除旧稿重做</button>` : ''}
         ${(w.status === 'ready' || w.status === 'published') ? `<button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="video-carry">${icon('video')} 带入图文视频</button>` : ''}
-        <button type="button" class="wb-btn wb-btn--primary wb-btn--sm" data-action="publish-open" ${w.status === 'generating' ? 'disabled' : ''}>${icon('arrow-up-right')} 发布</button>
+        <button type="button" class="wb-btn wb-btn--primary wb-btn--sm" data-action="goto-publish" ${w.status === 'generating' ? 'disabled' : ''}>${icon('arrow-up-right')} 审核发布</button>
       </div>
     </div>
     ${w.error ? `<div class="xsp-banner xsp-banner--bad">${icon('alert')}<div><strong>制作卡在这一步</strong><span>${esc(w.error)}</span></div>${w.status === 'failed' ? `<button type="button" class="wb-btn wb-btn--warn wb-btn--sm" data-action="retry">重试</button>` : ''}</div>` : ''}
@@ -432,14 +487,43 @@ function renderAdjust(w) {
   }
 }
 
+function renderManagedAccounts() {
+  const list = S.accounts || [];
+  const current = account();
+  const logged = !!current.logged_in;
+  const items = list.map((a) => {
+    const avatar = a.profile && a.profile.avatar;
+    const initial = (a.name || '小').slice(0, 1);
+    return `<button type="button" class="xsp-account-item ${a.id === S.accountId ? 'is-current' : ''}" data-action="select-account" data-account-id="${esc(a.id)}">
+      <span class="xsp-account-ava">${avatar ? `<img src="${esc(avatar)}" alt="" loading="lazy" />` : esc(initial)}</span>
+      <span class="xsp-account-main"><strong>${esc(a.name || '')}</strong><small>${esc(a.xhs_id || '未取到小红书号')}${a.location ? ' · ' + esc(a.location) : ''}</small></span>
+      <span class="xsp-login-pill ${a.logged_in ? 'is-ok' : 'is-off'}">${a.logged_in ? '已登录' : '未登录'}</span>
+    </button>`;
+  }).join('');
+  return `<div class="xsp-managed-head"><h4 class="xsp-sub">托管账号</h4><button type="button" class="xsp-add-account" data-action="account-add" title="扫码新增托管账号">＋ 新增账号</button></div>
+    <div class="xsp-account-list">${items}</div>
+    <div class="xsp-account-login-row">
+      <span class="xsp-account-login-state ${logged ? 'is-ok' : 'is-off'}">${icon(logged ? 'check' : 'alert', 'wb-ico--sm')} ${logged ? '当前账号已登录（登录态已保存）' : '当前账号还没扫码登录'}</span>
+      <button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="account-login">${icon('refresh')} ${logged ? '重新扫码' : '扫码登录'}</button>
+    </div>`;
+}
+
 function renderAccountNode(w) {
-  const a = w.account || {};
-  return `<div class="xsp-kv"><span>账号</span><strong>${esc(a.name || '')}</strong><span>小红书号</span><strong>${esc(a.xhs_id || '')}</strong></div>
-    <h4 class="xsp-sub">账号定位</h4><p class="xsp-prose">${esc(a.positioning || '')}</p>
-    <h4 class="xsp-sub">重点方向</h4><ul class="xsp-bullets">${(a.pillars || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+  const cur = (S.accounts || []).find((a) => a.id === S.accountId) || w.account || {};
+  const a = { ...(w.account || {}), ...cur };
+  const pf = cur.profile || {};
+  const stats = Object.entries(pf.interactions || {}).map(([k, v]) => `${k}${v}`).join(' · ');
+  const synced = cur.login_verified_at || cur.login_saved_at || '';
+  return `${renderManagedAccounts()}
+    <div class="xsp-account-divider"></div>
+    <div class="xsp-kv"><span>当前账号</span><strong>${esc(cur.name || a.name || '')}</strong><span>小红书号</span><strong>${esc(cur.xhs_id || a.xhs_id || '')}</strong><span>所在地</span><strong>${esc(cur.location || a.location || '—')}</strong></div>
+    <h4 class="xsp-sub">账号定位</h4><p class="xsp-prose">${esc(cur.positioning || a.positioning || '')}</p>
+    ${pf.desc ? `<h4 class="xsp-sub">主页简介（扫码同步）</h4><p class="xsp-prose xsp-profile-bio">${esc(pf.desc)}</p>` : ''}
+    ${stats || synced ? `<div class="xsp-profile-meta"><span>${pf.nickname ? esc(pf.nickname) + ' · ' : ''}${stats ? esc(stats) : ''}</span>${synced ? `<small>上次同步 ${esc(fmtDateTime(synced, { short: true }))}</small>` : ''}</div>` : ''}
+    <h4 class="xsp-sub">重点方向</h4><ul class="xsp-bullets">${(a.pillars || []).length ? (a.pillars || []).map((x) => `<li>${esc(x)}</li>`).join('') : '<li class="xsp-muted">新账号暂无配置，可用下方「指定选题」手动做手机图文。</li>'}</ul>
     <h4 class="xsp-sub">内容底线</h4><ul class="xsp-bullets">${(a.voice_rules || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
     <details class="xsp-details"><summary>查看账号提示词</summary><pre>${esc(a.system_prompt || '使用默认账号提示词')}</pre></details>
-    <p class="xsp-hint">${icon('info', 'wb-ico--sm')} 账号人设、提示词、默认模板均按账号独立配置，后续复刻其他 4 个账号互不影响。</p>`;
+    <p class="xsp-hint">${icon('info', 'wb-ico--sm')} 扫码后自动读取这个账号的昵称、小红书号、主页简介、所在地、头像和互动数据；同号自动更新，新号自动加入托管账号并保存它自己的登录态。切换账号时按需恢复，不用重复扫码。</p>`;
 }
 
 function renderTopicNode(w) {
@@ -548,21 +632,23 @@ function renderComposeNode(w) {
 }
 
 function renderPublishNode(w) {
-  const m = S.mcp || { ok: false, message: '状态检查中…' };
+  const acc = account();
+  const logged = !!acc.logged_in;
   const p = w.publish || {};
   const last = p.last_attempt || {};
-  const can = w.status === 'ready' && w.validation && w.validation.ok;
-  return `<div class="xsp-mcp-card ${m.ok ? 'is-ok' : 'is-warn'}">
-      <div class="xsp-mcp-head">${icon(m.ok ? 'check' : 'alert', 'wb-ico--sm')}<strong>${m.ok ? '小红书发布服务已连接' : '发布服务暂未就绪'}</strong><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="refresh-mcp">刷新</button></div>
-      <p>${esc(m.message || '')}</p>
-      ${m.username ? `<small>当前登录：${esc(m.username)} · 目标账号：${esc(m.expected || account().name || '')}${m.version ? ' · MCP ' + esc(m.version) : ''}</small>` : ''}
-      ${m.ok ? '' : `<button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="login-open" style="margin-top:6px">${icon('refresh')} 扫码登录${esc(m.is_logged_in && !m.account_match ? ' / 切换账号' : '阿拍')}</button>`}
-    </div>
+  const ready = w.status === 'ready' && w.validation && w.validation.ok;
+  const pendingAck = last.status === 'failed';
+  const can = ready && logged && !S.publishing && (!pendingAck || S.dupCheck);
+  return `<div class="xsp-publish-account ${logged ? 'is-ok' : 'is-off'}">${icon(logged ? 'check' : 'alert', 'wb-ico--sm')}<span>发布账号：<strong>${esc(acc.name || '')}</strong>（${esc(acc.xhs_id || '')}）${logged ? ' · 已登录' : ' · 未登录'}</span></div>
+    ${!logged ? `<div class="xsp-banner xsp-banner--warn">${icon('info')}<div><span>请先到第一个节点「账号定位」扫码登录这个账号。</span></div></div>` : ''}
     ${w.validation ? checkList(w.validation.checks) : ''}
-    ${last.status === 'failed' ? `<div class="xsp-banner xsp-banner--bad">${icon('alert')}<div><strong>上一次发布没有收到成功回执</strong><span>${esc(last.error || '请先到小红书确认是否已经发出，再决定是否重试。')}</span></div></div>` : ''}
-    ${p.published_at ? renderPublishedBadge(w) : `<button type="button" class="wb-btn wb-btn--primary wb-btn--lg xsp-publish-main" data-action="publish-open" ${can ? '' : 'disabled'}>${icon('arrow-up-right')} 审核满意，去发布</button>
-      ${!can ? `<p class="xsp-hint">${icon('info', 'wb-ico--sm')} 预检通过后这里才可以发布；当前状态：${esc(statusLabel(w.status))}</p>` : ''}`}
-    <p class="xsp-hint">${icon('shield', 'wb-ico--sm')} 发布前会再次核对：标题 ≤20 字、正文+话题 ≤1000 字、无“实测/上手”等表述、图片齐全、MCP 登录账号与账号一致。发布时声明「含 AI 合成内容」。</p>`;
+    ${pendingAck ? `<div class="xsp-banner xsp-banner--warn">${icon('alert')}<div><strong>上一次发布没有收到成功回执</strong><span>${esc(last.error || '请先到小红书确认是否已经发出，再决定是否重试。')}</span></div></div>
+      <label class="xsp-confirm-check"><input type="checkbox" id="xspDupCheck" ${S.dupCheck ? 'checked' : ''} /> 我已登录小红书确认上一次没有发出去，同意再发布</label>` : ''}
+    ${S.publishError ? `<div class="xsp-banner xsp-banner--bad">${icon('alert')}<div><strong>发布没有完成</strong><span>${esc(S.publishError)}</span></div></div>` : ''}
+    ${p.published_at ? renderPublishedBadge(w) : `<button type="button" class="wb-btn wb-btn--primary wb-btn--lg xsp-publish-main" data-action="publish-confirm" ${can ? '' : 'disabled'}>${icon('arrow-up-right')} ${S.publishing ? '正在发布，请稍候…' : '确认发布'}</button>
+      ${!ready ? `<p class="xsp-hint">${icon('info', 'wb-ico--sm')} 预检通过后这里才可以发布；当前状态：${esc(statusLabel(w.status))}</p>` : ''}
+      ${!logged ? '<p class="xsp-hint">账号登录在「账号定位」节点里管理（扫码登录 / 加号新增）。</p>' : ''}`}
+    <p class="xsp-hint">${icon('shield', 'wb-ico--sm')} 点击「确认发布」即按当前账号公开发布，并声明「笔记含 AI 合成内容」；成功后回读账号主页并保存回执。</p>`;
 }
 
 /* ---------------- 弹窗 ---------------- */
@@ -572,7 +658,7 @@ function renderModal() {
   let inner = '';
   if (S.modal === 'history') inner = renderHistoryModal();
   else if (S.modal === 'manual') inner = renderManualModal();
-  else if (S.modal === 'publish') inner = renderPublishModal();
+  else if (S.modal === 'restart') inner = renderRestartModal();
   else if (S.modal === 'login') inner = renderLoginModal();
   return `<div class="xsp-modal-backdrop" data-action="modal-backdrop"><div class="xsp-modal xsp-modal--${esc(S.modal)}">${inner}</div></div>`;
 }
@@ -614,41 +700,38 @@ function renderManualModal() {
     <div class="xsp-btn-row xsp-modal-actions"><button type="button" class="wb-btn wb-btn--primary" data-action="manual-create" ${(m.left && m.right) ? '' : 'disabled'}>${icon('spark')} 开始制作这条笔记</button><span class="xsp-muted">需要先选好主型号和对比型号</span></div>`;
 }
 
-function renderPublishModal() {
+function renderRestartModal() {
   const w = S.work;
   if (!w) return '';
-  const v = w.validation || { ok: false, checks: [] };
-  const m = S.mcp || { ok: false, message: '状态检查中…' };
-  const last = (w.publish || {}).last_attempt || {};
-  const prevFail = last.status === 'failed';
-  const can = v.ok && m.ok && !S.publishing;
-  return `<div class="xsp-modal-head"><div><span class="xsp-eyebrow">发布确认</span><h3>确认发布到 ${esc(account().name || '')}</h3></div><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="modal-close" ${S.publishing ? 'disabled' : ''}>关闭</button></div>
-    <div class="xsp-modal-note"><strong>${esc(w.title || '')}</strong><span>${w.images.length} 张图 · 小红书号 ${esc(account().xhs_id || '')} · 账号「${esc(account().name || '')}」</span></div>
-    ${checkList(v.checks)}
-    <div class="xsp-mcp-card ${m.ok ? 'is-ok' : 'is-warn'}"><div class="xsp-mcp-head">${icon(m.ok ? 'check' : 'alert', 'wb-ico--sm')}<strong>${m.ok ? '账号匹配，可以发布' : '还不能发布'}</strong></div><p>${esc(m.message || '')}</p>${m.username ? `<small>MCP 当前登录：${esc(m.username)} · 目标：${esc(m.expected || account().name || '')}</small>` : ''}${m.ok ? '' : `<button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="login-open" style="margin-top:6px">${icon('refresh')} ${m.is_logged_in && !m.account_match ? '切换账号（扫码）' : '扫码登录阿拍'}</button>`}</div>
-    ${S.publishError ? `<div class="xsp-banner xsp-banner--bad">${icon('alert')}<div><strong>发布没有完成</strong><span>${esc(S.publishError)}</span></div></div>` : ''}
-    ${prevFail ? `<label class="xsp-confirm-check"><input type="checkbox" id="xspDupCheck" /> 我已登录小红书确认上一次没有发出去，同意继续发布</label>` : ''}
-    <label class="xsp-field"><span>可见范围</span><select id="xspPubVis"><option value="公开可见">公开可见（默认）</option><option value="仅自己可见">仅自己可见（先看效果）</option><option value="仅互关好友可见">仅互关好友可见</option></select></label>
-    <div class="xsp-ai-note">${icon('shield', 'wb-ico--sm')} 会同时声明「笔记含 AI 合成内容」；发布后系统会回读账号主页并保存结果。</div>
-    ${S.publishing ? `<div class="xsp-publishing"><span class="wb-spinner"></span>正在通过小红书 MCP 发布，请不要关闭页面…</div>` : ''}
-    <div class="xsp-btn-row xsp-modal-actions"><button type="button" class="wb-btn wb-btn--ghost" data-action="modal-close">再检查一下</button><button type="button" class="wb-btn wb-btn--primary" data-action="publish-confirm" ${can ? '' : 'disabled'}>${icon('arrow-up-right')} 确认发布</button></div>
-    <p class="xsp-hint">发布后不能重复点；如果遇到结果不明的超时，请先到小红书确认是否已发出。</p>`;
+  return `<div class="xsp-modal-head"><div><span class="xsp-eyebrow">清除旧稿</span><h3>清除这篇旧稿，重新生成？</h3></div><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="modal-close">关闭</button></div>
+    <div class="xsp-modal-note"><strong>${esc(w.title || '')}</strong><span>${w.images.length} 张图 · ${esc(w.id)}</span></div>
+    <p class="xsp-modal-sub">旧稿会移入归档（不再出现在历史作品里），然后按同一个账号、同一个选题重新生成一条新作品。原文件不会物理删除。</p>
+    <div class="xsp-btn-row xsp-modal-actions"><button type="button" class="wb-btn wb-btn--ghost" data-action="modal-close">先不清除</button><button type="button" class="wb-btn wb-btn--primary" data-action="restart-work">${icon('refresh')} 确认清除并重新生成</button></div>`;
 }
 
 function renderLoginModal() {
-  const l = S.login || { img: '', loading: false, error: '', needReset: false };
-  const m = S.mcp || {};
-  return `<div class="xsp-modal-head"><div><span class="xsp-eyebrow">小红书发布服务</span><h3>扫码登录 ${esc(account().name || '')}</h3></div><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="modal-close">关闭</button></div>
-    <p class="xsp-modal-sub">打开小红书 App → 我 → 左上角「扫一扫」，扫下面的二维码。登录后发布服务会绑定到「${esc(account().name || '')}」，页面会自动刷新状态。</p>
-    ${m.ok ? `<div class="xsp-banner xsp-banner--ok xsp-banner--warn" style="background:#eefaf4;color:var(--wb-accent-ink)">${icon('check')} 当前 MCP 已登录且账号一致：${esc(m.username || '')}</div>` : ''}
-    ${l.needReset ? `<div class="xsp-confirm-check">${icon('alert')}<span>当前发布服务登录的是「${esc(m.username || '')}」，与目标账号「${esc(m.expected || account().name || '')}」不一致。取得新二维码前需要先清除这个 MCP 的登录会话；只影响发布服务，不影响其他地方的小红书登录。</span></div>` : ''}
-    ${l.error ? `<div class="xsp-banner xsp-banner--bad">${icon('alert')}<div><span>${esc(l.error)}</span></div></div>` : ''}
-    ${l.loading ? `<div class="xsp-publishing"><span class="wb-spinner"></span>正在向发布服务获取二维码…</div>` : ''}
-    ${l.img ? `<div class="xsp-qr-wrap"><img src="${esc(l.img)}" alt="小红书登录二维码" class="xsp-qr" /><p>二维码有效期约 5 分钟，过期就关闭再打开一次。</p></div>` : ''}
-    <div class="xsp-btn-row xsp-modal-actions">
-      ${l.needReset ? `<button type="button" class="wb-btn wb-btn--primary" data-action="login-reset-qr" ${l.loading ? 'disabled' : ''}>${icon('refresh')} 清除当前登录并获取二维码</button>` : `<button type="button" class="wb-btn wb-btn--primary" data-action="login-fetch-qr" ${l.loading ? 'disabled' : ''}>${icon('refresh')} ${l.img ? '刷新二维码' : '获取登录二维码'}</button>`}
-    </div>
-    <p class="xsp-hint">${icon('info', 'wb-ico--sm')} 登录全程只需要这一次扫码；之后发布时不需要再登录。二维码只用于本次绑定，不会保存到作品里。</p>`;
+  const l = S.login || {};
+  const scan = l.scan || { status: 'generating', message: '正在准备二维码…' };
+  const isNew = l.intent === 'new';
+  const title = isNew ? '新增托管账号 · 扫码登录' : '扫码登录 · ' + (account().name || '');
+  let body = '';
+  if (scan.status === 'generating') {
+    body = `<div class="xsp-publishing"><span class="wb-spinner"></span>${esc(scan.message || '正在生成二维码（约 6–10 秒）…')}</div>`;
+  } else if (scan.status === 'waiting') {
+    body = `<div class="xsp-qr-wrap"><img src="${esc(scan.img || '')}" alt="小红书登录二维码" class="xsp-qr" /><p>二维码约 4 分钟内有效；扫完会立即提示，不用重复刷新。</p></div>`;
+  } else if (scan.status === 'detected') {
+    body = `<div class="xsp-publishing"><span class="wb-spinner"></span>${esc(scan.message || '扫码成功，正在获取账号资料…')}</div>`;
+  } else if (scan.status === 'ready') {
+    body = `<div class="xsp-banner xsp-banner--bad" style="background:#eefaf4;color:var(--wb-accent-ink)">${icon('check')}<div><span>${esc(scan.message || '扫码登录成功')}</span></div></div>`;
+  } else {
+    body = `<div class="xsp-banner xsp-banner--bad">${icon('alert')}<div><span>${esc(scan.message || '二维码获取失败，请重试')}</span></div></div>`;
+  }
+  const canRefresh = ['waiting', 'error', 'expired', 'cancelled'].includes(scan.status);
+  return `<div class="xsp-modal-head"><div><span class="xsp-eyebrow">小红书发布服务 · 账号定位</span><h3>${esc(title)}</h3></div><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="modal-close">关闭</button></div>
+    <p class="xsp-modal-sub">打开小红书 App → 我 → 左上角「扫一扫」${isNew ? '，用要新托管的账号扫码。' : '，用当前账号的小红书扫码。'}扫码后会自动读取这个账号的主页资料（昵称、小红书号、简介、所在地、头像和互动数据）。</p>
+    ${body}
+    ${canRefresh ? `<div class="xsp-btn-row xsp-modal-actions"><button type="button" class="wb-btn wb-btn--primary" data-action="scan-refresh">${icon('refresh')} 重新生成二维码</button></div>` : ''}
+    <p class="xsp-hint">${icon('info', 'wb-ico--sm')} 扫码成功会立刻提示；随后后台读取账号资料（约 10 秒）。同一个账号扫码会自动更新资料，不会重复添加；新账号自动加入托管账号。</p>`;
 }
 
 /* ---------------- 输入事件 ---------------- */
@@ -675,31 +758,20 @@ function onInput(e) {
 
 function onChange(e) {
   const t = e.target;
-  if (!t || !t.dataset) return;
-  if (t.id === 'xspAccount') {
-    S.accountId = t.value;
-    S.work = null; S.modal = ''; S.selectedNode = 'account';
-    S.topics = []; S.works = []; S.mcp = null;
-    renderAll();
-    Promise.all([
-      api(`${API}/topics?account_id=${encodeURIComponent(S.accountId)}`),
-      api(`${API}/works?account_id=${encodeURIComponent(S.accountId)}&limit=60`),
-    ]).then(async ([tp, ws]) => {
-      if (!alive) return;
-      S.topics = tp.items || []; S.works = ws.items || [];
-      if (S.works[0]) await loadWork(S.works[0].id, false);
-      await refreshMcp();
-      if (alive) { renderAll(); if (S.work && S.work.status === 'generating') startPoll(); }
-    }).catch((err) => { if (alive) { S.actionError = errorDetail(err); renderAll(); } });
-    return;
-  }
+  if (!t) return;
+  if (t.id === 'xspAccount') { switchAccount(t.value); return; }
   if (t.name === 'xspTpl') { S.tplDraft = t.value; return; }
+  if (t.id === 'xspDupCheck') { S.dupCheck = !!t.checked; renderAll(); return; }
 }
 
 function onKeydown(e) {
   const t = e.target;
   if (!t || !t.dataset) return;
-  if (e.key === 'Escape' && S.modal && !S.publishing) { S.modal = ''; renderAll(); return; }
+  if (e.key === 'Escape' && S.modal && !S.publishing) {
+    if (S.modal === 'login') closeLoginModal();
+    else { S.modal = ''; renderAll(); }
+    return;
+  }
   if (e.key !== 'Enter') return;
   if (t.dataset.modelQuery) { e.preventDefault(); doModelSearch(); }
   if (t.dataset.manualQuery) { e.preventDefault(); doManualSearch(t.dataset.manualQuery); }
@@ -755,7 +827,6 @@ function startPoll() {
         if (w.status === 'ready') showToast('制作完成，先看手机预览，再决定是否发布', 'ok', 3600);
         if (w.status === 'failed') { if (S.autoFollow) { const fk = failedNode(w); if (fk) S.selectedNode = fk; } showToast(w.error || '制作中断', 'error', 5000); }
         await refreshWorks();
-        await refreshMcp();
         if (alive) renderAll();
       }
     } catch (e) {
@@ -808,14 +879,17 @@ async function flushCopy() {
 
 async function publishConfirm() {
   if (!S.work || S.publishing) return;
-  const vis = (document.getElementById('xspPubVis') || {}).value || '公开可见';
-  const dup = document.getElementById('xspDupCheck');
-  if (dup && !dup.checked) { showToast('请先确认上一次没有发出去', 'info'); return; }
+  const last = (S.work.publish || {}).last_attempt || {};
+  if (last.status === 'failed' && !S.dupCheck) { showToast('请先确认上一次没有发出去', 'info'); return; }
+  const acc = account();
+  if (!acc.logged_in) { showToast('请先到「账号定位」扫码登录这个账号', 'info'); return; }
+  const vis = acc.publish_visibility || '公开可见';
   S.publishing = true; S.publishError = ''; renderAll();
   try {
     const w = await api(`${API}/works/${encodeURIComponent(S.work.id)}/publish`, { method: 'POST', body: { confirm: true, visibility: vis }, timeout: 610000 });
-    S.work = w; S.publishing = false; S.modal = ''; S.selectedNode = 'publish';
+    S.work = w; S.publishing = false; S.dupCheck = false; S.selectedNode = 'publish';
     await refreshWorks();
+    await refreshAccounts();
     renderAll();
     showToast('发布完成，已保存回执', 'ok', 5000);
   } catch (e) {
@@ -853,7 +927,8 @@ async function videoCarry() {
 async function onClick(e) {
   try {
     if (e.target && e.target.classList && e.target.classList.contains('xsp-modal-backdrop')) {
-      if (S.modal && !S.publishing) { if (S.modal === 'login') stopLoginPoll(); S.modal = ''; renderAll(); }
+      if (S.modal === 'login') await closeLoginModal();
+      else if (S.modal && !S.publishing) { S.modal = ''; renderAll(); }
       return;
     }
     const el = e.target.closest ? e.target.closest('[data-action],[data-node],[data-tab],[data-image-dot]') : null;
@@ -869,7 +944,32 @@ async function onClick(e) {
     if (act === 'clear-error') { S.actionError = ''; renderAll(); return; }
     if (act === 'manual-open') { S.manual = manualDefault(); S.modal = 'manual'; renderAll(); return; }
     if (act === 'history-open') { await refreshWorks(); S.modal = 'history'; renderAll(); return; }
-    if (act === 'modal-close') { if (!S.publishing) { if (S.modal === 'login') stopLoginPoll(); S.modal = ''; S.publishError = ''; S.login = null; renderAll(); } return; }
+    if (act === 'modal-close') {
+      if (S.modal === 'login') { await closeLoginModal(); return; }
+      if (!S.publishing) { S.modal = ''; S.publishError = ''; renderAll(); }
+      return;
+    }
+    if (act === 'select-account') { await switchAccount(el.dataset.accountId || ''); return; }
+    if (act === 'account-add') { await openAccountScan('new'); return; }
+    if (act === 'account-login') { await openAccountScan('login'); return; }
+    if (act === 'scan-refresh') { await startAccountScan(true); return; }
+    if (act === 'goto-publish') { S.selectedNode = 'publish'; S.autoFollow = false; renderAll(); return; }
+    if (act === 'restart-confirm') { if (S.work) { S.modal = 'restart'; renderAll(); } return; }
+    if (act === 'restart-work') {
+      if (!S.work || S.busy === 'restart') return;
+      S.busy = 'restart'; S.actionError = '';
+      try {
+        const res = await api(`${API}/works/${encodeURIComponent(S.work.id)}/restart`, { method: 'POST', timeout: 60000 });
+        S.modal = ''; S.busy = ''; S.dupCheck = false; S.publishError = '';
+        if (res && res.work) {
+          await loadWork(res.work.id, true);
+          S.selectedNode = 'topic'; S.autoFollow = true;
+          await refreshWorks(); renderAll(); startPoll();
+          showToast('旧稿已清除，正在重新生成新稿', 'ok', 3000);
+        }
+      } catch (err) { S.busy = ''; S.modal = ''; S.actionError = errorDetail(err, '清除旧稿失败'); renderAll(); showToast(S.actionError, 'error'); }
+      return;
+    }
     if (act === 'open-work') {
       const id = el.dataset.workId; const w = await api(`${API}/works/${encodeURIComponent(id)}`);
       await loadWork(id, true); S.modal = '';
@@ -882,7 +982,6 @@ async function onClick(e) {
       if (n) S.carousel = ((S.carousel || 0) + (act === 'img-next' ? 1 : -1) + n) % n;
       renderAll(); return;
     }
-    if (act === 'refresh-mcp') { await refreshMcp(); renderAll(); return; }
     if (act === 'retry') {
       const w = await api(`${API}/works/${encodeURIComponent(S.work.id)}/retry`, { method: 'POST', timeout: 60000 });
       S.work = w; S.autoFollow = true; S.actionError = '';
@@ -953,15 +1052,6 @@ async function onClick(e) {
       S.autoFollow = false;
       const w = await api(`${API}/works/${encodeURIComponent(S.work.id)}/regenerate`, { method: 'POST', body: { node: 'copy', target, feedback: fb }, timeout: 120000 });
       S.work = w; S.selectedNode = 'copy'; renderAll(); startPoll(); return;
-    }
-    if (act === 'login-open') { await openLoginModal(); return; }
-    if (act === 'login-fetch-qr') { await fetchLoginQr(); return; }
-    if (act === 'login-reset-qr') { await resetLoginAndQr(); return; }
-    if (act === 'publish-open') {
-      if (S.work.status === 'generating') return;
-      S.publishError = ''; S.modal = 'publish'; renderAll();
-      refreshMcp().then(() => { if (alive && S.modal === 'publish') renderAll(); });
-      return;
     }
     if (act === 'publish-confirm') { await publishConfirm(); return; }
     if (act === 'video-carry') { await videoCarry(); return; }

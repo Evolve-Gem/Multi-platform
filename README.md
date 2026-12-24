@@ -88,3 +88,11 @@ frontend/
 - 新增 `frontend/assets/js/views/xhs-platform.js` 与 `frontend/assets/xhs-platform.css`：可视化工作流、手机笔记预览、按节点调整。
 - 新增接口 `/api/wb/xhs-studio/*` 由工作台后端提供（不在本仓库）。
 - 本次同步同时带入线上已有的「电商视频运营」入口与 `/auth/client.js` 引用，保留 `res-ecommerce`、`case 'ecommerce'` 与 `电商视频运营` 路由/入口。
+
+## 2026-12-24 · 账号扫码登录与发布确认
+
+- 「账号定位」节点新增托管账号列表、加号新增账号、扫码登录；扫码后自动获取昵称/小红书号/简介/所在地/头像/互动数据。
+- 扫码流程改为后台生成二维码 + 本地 cookies 文件变化检测，不再轮询 MCP 登录状态；登录成功自动切换并保存账号登录态。
+- 「审核发布」简化为预检 + 一个「确认发布」按钮；账号登录/扫码都只放在账号定位。
+- 作品标题区新增「清除旧稿重做」：旧稿进归档，同账号同题开始新稿。
+- 依赖后端 `/api/wb/xhs-studio/accounts/scan/*`、`/accounts/{id}/activate` 与 `/works/{id}/restart`。
