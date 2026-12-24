@@ -7,6 +7,9 @@ import {
 import { createFrameShell, legacyUrlFor } from './frames.js';
 import { renderOverview } from './views/overview.js';
 import { renderXhsPlatform } from './views/xhs-platform.js';
+import { renderXhsDashboard } from './views/xhs-dashboard.js';
+import { renderXhsTrends } from './views/xhs-trends.js';
+import { renderXhsAccounts } from './views/xhs-accounts.js';
 import { renderXhsVideo } from './views/xhs-video.js';
 import { initBiliIp, activateBiliIp } from './views/bili-ip.js';
 import { renderBiliPlan } from './views/bili-plan.js';
@@ -20,7 +23,10 @@ import { renderShowcase } from './views/showcase.js';
 
 const VIEW_META = {
   overview: { title: '运营总览', sub: '跨平台任务、审核与来源一屏掌握', crumb: '工作台 / 运营总览' },
-  'xhs-platform': { title: '小红书平台运营', sub: '可视化 AI 图文工作流：选题 → 参数对比图 → 文案 → 预览 → 发布', crumb: '小红书运营 / 小红书平台运营' },
+  'xhs-dashboard': { title: '数据看板', sub: '五个业务账号的运营数据与已发布作品明细', crumb: '小红书运营 / 数据看板' },
+  'xhs-trends': { title: '热点中心', sub: '五赛道关键词样本榜 + 对标博主 + AI 选题', crumb: '小红书运营 / 热点中心' },
+  'xhs-platform': { title: '内容工作流', sub: '选账号 → 选题 → 参数对比图 → 文案 → 审核发布', crumb: '小红书运营 / 内容工作流' },
+  'xhs-accounts': { title: '账号管理', sub: '五个业务账号配置 · 真实登录账号扫码绑定', crumb: '小红书运营 / 账号管理' },
   'xhs-video': { title: '图文视频制作', sub: '机型对比 → 讲解稿 → Seed TTS 3.0 配音 → 四图 + MG 动效成片', crumb: '小红书运营 / 图文视频制作' },
   'xhs-showcase': { title: '3C 首跑 & MG 优化', sub: '3C 号首条试跑（Mate 80 vs Mate 90）· vivo X300 重制新旧对比 · 热词调研', crumb: '小红书运营 / 3C 首跑 & MG 优化' },
   'bili-ip': { title: '虚拟 IP 管理', sub: '小π × 阿尔法 × 贝塔 · B站数字形象：设定、Q版内心OS、声音与资产', crumb: 'B站运营 / 虚拟 IP 管理' },
@@ -48,6 +54,9 @@ function parseHash() {
 function resolveRoute({ segs, query }) {
   const s = segs;
   if (!s.length || s[0] === 'overview') return { kind: 'overview', nav: 'overview' };
+  if (s[0] === 'xhs' && s[1] === 'dashboard') return { kind: 'xhs-dashboard', nav: 'xhs-dashboard' };
+  if (s[0] === 'xhs' && s[1] === 'trends') return { kind: 'xhs-trends', nav: 'xhs-trends' };
+  if (s[0] === 'xhs' && s[1] === 'accounts') return { kind: 'xhs-accounts', nav: 'xhs-accounts' };
   if (s[0] === 'xhs' && (s[1] === 'platform' || s[1] === 'compare')) return { kind: 'xhs-platform', nav: 'xhs-platform', id: s[2] || '' };
   if (s[0] === 'xhs' && s[1] === 'video') return { kind: 'xhs-video', id: s[2] || '', nav: 'xhs-video' };
   if (s[0] === 'xhs' && s[1] === 'showcase') return { kind: 'showcase', nav: 'xhs-video' };
@@ -189,6 +198,18 @@ async function applyRoute() {
       case 'overview':
         view.hidden = false;
         refresh = await renderOverview(view, { query: parsed.query, alive });
+        break;
+      case 'xhs-dashboard':
+        view.hidden = false;
+        refresh = await renderXhsDashboard(view, { query: parsed.query, alive });
+        break;
+      case 'xhs-trends':
+        view.hidden = false;
+        refresh = await renderXhsTrends(view, { query: parsed.query, alive });
+        break;
+      case 'xhs-accounts':
+        view.hidden = false;
+        refresh = await renderXhsAccounts(view, { query: parsed.query, alive });
         break;
       case 'xhs-platform':
         view.hidden = false;

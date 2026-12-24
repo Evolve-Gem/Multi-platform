@@ -3,14 +3,14 @@
 import { esc, icon, api, errorDetail, showToast, fmtDateTime, onCleanup } from '../core.js';
 
 const API = '/api/wb/xhs-studio';
-const STATUS_TEXT = { generating: '制作中', ready: '待审核', failed: '制作失败', published: '已发布', needs_update: '待重做' };
+const OPS = '/api/wb/xhs-ops';
+const STATUS_TEXT = { generating: '制作中', ready: '待审核', failed: '制作失败', published: '已发布', needs_update: '待重做', awaiting_topic: '选题中' };
 const NODE_HINTS = {
-  account: '按账号人设、提示词和图片模板制作',
-  topic: '自动选题或业务指定选题',
+  topic: '选热点 / 灵感 / 飞书素材库 / 指定机型，确认后再开始制作',
   models: '确认两款真实机型和图库型号',
   data: '读取真实参数、白底图与价格依据',
   analysis: '选 6–8 项关键参数并翻译差异',
-  images: '生成封面与参数对比图',
+  images: '业务描述风格，Seedream 出候选，真实手机白底图 + 参数叠字',
   copy: '生成或调整标题、正文、话题',
   compose: '组合作品并做发布前预检',
   publish: '业务审核满意后，主动点击发布',
@@ -77,11 +77,12 @@ export async function renderXhsPlatform(host, ctx) {
   styleInjected = !!document.getElementById('xsp-css');
   ensureCss();
   S = {
-    accounts: [], accountId: '', topics: [], works: [], work: null,
-    selectedNode: 'account', tab: 'preview', carousel: 0,
+    accounts: [], business: [], accountId: '', topics: [], works: [], work: null, ideas: [], modelOptions: [],
+    selectedNode: 'topic', tab: 'preview', carousel: 0,
     modal: '', autoFollow: false, busy: '', publishing: false, publishError: '', dupCheck: false,
     actionError: '', tplDraft: '', modelSide: '', modelQ: '', modelResults: [],
     styleText: '', styleBusy: false, styleError: '',
+    ideas: [], modelOptions: [], ideaBusy: '', topicError: '',
     manual: null, historyOpen: false, login: null,
   };
   host.innerHTML = `<div class="wb-card xsp-loading"><span class="wb-spinner"></span>正在加载小红书平台运营…</div>`;
@@ -98,19 +99,17 @@ export async function renderXhsPlatform(host, ctx) {
 
   try {
     const accs = await api(`${API}/accounts`);
+    if (!alive) return;
     S.accounts = accs.items || [];
-    S.accountId = accs.default || (S.accounts[0] && S.accounts[0].id) || '';
-    const aid = S.accountId;
-    const [topics, works] = await Promise.all([
-      api(`${API}/topics?account_id=${encodeURIComponent(aid)}`),
-      api(`${API}/works?account_id=${encodeURIComponent(aid)}&limit=60`),
-    ]);
-    S.topics = topics.items || [];
-    S.works = works.items || [];
+    S.business = accs.business || [];
+    const linkAcc = String((ctx && ctx.query && ctx.query.get('account')) || '').trim();
+    S.accountId = (linkAcc && S.accounts.some((a) => a.id === linkAcc))
+      ? linkAcc : (accs.default || (S.accounts[0] && S.accounts[0].id) || '');
     const wanted = String((ctx && ctx.query && ctx.query.get('work')) || '').trim();
-    const pick = wanted || (S.works[0] && S.works[0].id) || '';
-    if (pick) {
-      try { await loadWork(pick, false); } catch (e) { S.actionError = errorDetail(e, '作品读取失败'); S.work = null; }
+    if (wanted) {
+      try { await loadWork(wanted, false); } catch (e) { S.actionError = errorDetail(e, '作品读取失败'); S.work = null; }
+    } else if (S.accountId) {
+      await loadAccountScope(S.accountId);
     }
     if (!alive) return;
     renderAll();
@@ -120,15 +119,32 @@ export async function renderXhsPlatform(host, ctx) {
   }
 }
 
-async function loadWork(id, syncHash = true) {
+async function loadScopeData(id) {
+  const [tp, ws, cr] = await Promise.all([
+    api(`${API}/topics?account_id=${encodeURIComponent(id)}`),
+    api(`${API}/works?account_id=${encodeURIComponent(id)}&limit=60`),
+    api(`${OPS}/creative?account_id=${encodeURIComponent(id)}`).catch(() => ({ ideas: [], model_options: [], sources: [] })),
+  ]);
+  if (!alive || S.accountId !== id) return false;
+  S.topics = tp.items || []; S.works = ws.items || [];
+  S.ideas = cr.ideas || []; S.modelOptions = cr.model_options || []; S.creative = cr;
+  return true;
+}
+
+async function loadWork(id, syncHash = true, skipScope = false) {
   const w = await api(`${API}/works/${encodeURIComponent(id)}`);
+  if (!S || !alive) return;
+  const aid = w.account_id || '';
+  if (aid && !S.accounts.some((a) => a.id === aid)) {
+    try { await refreshAccounts(); } catch (_) {}
+  }
+  const switched = !!aid && aid !== S.accountId;
   S.work = w;
-  if (w.account_id) S.accountId = w.account_id;
+  if (aid) S.accountId = aid;
+  if (!skipScope) await loadScopeData(aid || S.accountId);
   S.selectedNode = w.status === 'generating'
     ? (runningNode(w) || 'topic')
-    : (w.status === 'failed' ? (failedNode(w) || 'topic')
-      : (w.status === 'published' ? 'publish'
-        : (w.status === 'needs_update' ? firstStaleNode(w) : 'copy')));
+    : (w.status === 'failed' ? (failedNode(w) || 'topic') : 'topic');
   S.autoFollow = w.status === 'generating';
   S.tab = 'preview';
   S.carousel = 0;
@@ -136,6 +152,7 @@ async function loadWork(id, syncHash = true) {
   S.styleText = (w.design && w.design.ai_style_prompt) || '';
   S.styleBusy = false;
   S.styleError = '';
+  S.ideaBusy = ''; S.topicError = '';
   S.modelSide = '';
   S.modelResults = [];
   S.modal = '';
@@ -156,33 +173,27 @@ async function refreshAccounts() {
   try {
     const r = await api(`${API}/accounts`);
     S.accounts = r.items || [];
+    S.business = r.business || [];
   } catch (_) { /* 账号列表刷新失败不阻断当前作品 */ }
 }
 
 async function switchAccount(id) {
   if (!id || id === S.accountId) return;
   stopLoginPoll();
-  S.accountId = id; S.work = null; S.modal = ''; S.selectedNode = 'account';
-  S.topics = []; S.works = []; S.login = null; S.actionError = '';
+  clearTimeout(pollTimer);
+  S.accountId = id; S.work = null; S.modal = ''; S.selectedNode = 'topic';
+  S.topics = []; S.works = []; S.ideas = []; S.login = null; S.actionError = '';
   renderAll();
-  const acc = (S.accounts || []).find((a) => a.id === id);
-  if (acc && acc.logged_in) {
-    try { await api(`${API}/accounts/${encodeURIComponent(id)}/activate`, { method: 'POST', timeout: 60000 }); }
-    catch (e) { S.actionError = errorDetail(e, '账号登录态切换失败'); showToast(S.actionError, 'error', 5000); }
-  }
+  // 切换“看哪个账号”绝不切共享 MCP 登录态：发布时才在独占锁内读取并核对目标账号。
   await loadAccountScope(id);
 }
 
 async function loadAccountScope(id) {
   try {
-    const [tp, ws] = await Promise.all([
-      api(`${API}/topics?account_id=${encodeURIComponent(id)}`),
-      api(`${API}/works?account_id=${encodeURIComponent(id)}&limit=60`),
-    ]);
-    if (!alive || S.accountId !== id) return;
-    S.topics = tp.items || []; S.works = ws.items || [];
-    if (S.works[0]) await loadWork(S.works[0].id, false);
-    else { S.work = null; S.selectedNode = 'account'; }
+    const ok = await loadScopeData(id);
+    if (!ok) return;
+    if (S.works[0]) await loadWork(S.works[0].id, false, true);
+    else { S.work = null; S.selectedNode = 'topic'; }
     if (alive) { renderAll(); if (S.work && S.work.status === 'generating') startPoll(); }
   } catch (e) {
     if (!alive) return;
@@ -283,36 +294,57 @@ async function closeLoginModal() {
 
 function renderAll() {
   if (!alive || !HOST) return;
+  const acc = account();
   if (S.work) {
-    const okStatus = S.work.status === 'ready' || S.work.status === 'published';
     const sel = S.work.images || [];
     S.carousel = sel.length ? Math.min(S.carousel, sel.length - 1) : 0;
   }
-  HOST.innerHTML = `<div class="xsp">${renderHero()}${S.work ? renderWork(S.work) : renderWelcome()}${renderModal()}</div>`;
+  const body = S.work ? renderWork(S.work) : (acc.workflow === 'phone_compare' ? renderWelcome() : renderWorkflowPending(acc));
+  HOST.innerHTML = `<div class="xsp">${renderHero()}${body}${renderModal()}</div>`;
 }
 
 function renderHero() {
   const acc = account();
   const works = S.works.length;
+  const canMake = acc.workflow === 'phone_compare';
+  const title = canMake ? '把一篇参数对比笔记从选题做到可审核' : '账号已接入运营台，专属内容工作流待接入';
+  const sub = canMake
+    ? '选择本次要制作的账号：先选热点或选题，再让 AI 读图库真实参数、生成 Seedream 风格图和文案；每一步都看得见，哪里不满意就改哪里。'
+    : '本轮已开放这个账号的配置、数据看板、热点榜单和 AI 选题。其它账号不会套用手机参数对比流程。';
+  const opts = (S.accounts || []).map((a) => `<option value="${esc(a.id)}" ${a.id === S.accountId ? 'selected' : ''}>${esc(a.name)}${a.role_label ? ' · ' + esc(a.role_label) : ''}${a.workflow === 'phone_compare' ? '' : (a.kind === 'business' ? ' · 制作待接入' : ' · 历史账号')}</option>`).join('');
   return `<section class="xsp-hero">
     <div class="xsp-hero-copy">
-      <div class="xsp-eyebrow">${icon('spark', 'wb-ico--sm')} 小红书平台运营 · 第一期账号 ${esc(acc.name || '')}</div>
-      <h2>让 AI 把一篇参数对比笔记做完，你只管审核和发布</h2>
-      <p>选好账号后点「开始制作」：自动选题 → 真实机型与参数 → 对比图 → 标题正文 → 手机预览。每一步都看得见，哪里不满意就改哪里。</p>
+      <div class="xsp-eyebrow">${icon('spark', 'wb-ico--sm')} 小红书运营 · 内容工作流 · ${esc(acc.role_label || '')} ${esc(acc.name || '')}</div>
+      <h2>${title}</h2>
+      <p>${sub}</p>
     </div>
     <div class="xsp-hero-cta">
       <div class="xsp-hero-account">
         <span class="xsp-avatar">${esc((acc.name || "小").slice(0, 1))}</span>
-        <div><label for="xspAccount">运营账号</label><select id="xspAccount">${(S.accounts || []).map((a) => `<option value="${esc(a.id)}" ${a.id === S.accountId ? 'selected' : ''}>${esc(a.name)} · ${esc(a.xhs_id || '')}</option>`).join('')}</select></div>
+        <div><label for="xspAccount">运营账号（先选账号，再看对应选题与作品）</label><select id="xspAccount">${opts}</select></div>
       </div>
       <div class="xsp-hero-btns">
-        <button type="button" class="wb-btn wb-btn--primary" data-action="start" data-busy="${S.busy === 'start' ? '1' : ''}" ${S.busy === 'start' ? 'disabled' : ''}>${icon('spark')} ${S.busy === 'start' ? '正在创建…' : '开始制作'}</button>
-        <button type="button" class="wb-btn wb-btn--ghost" data-action="manual-open">${icon('doc')} 指定选题</button>
+        ${canMake ? `<button type="button" class="wb-btn wb-btn--primary" data-action="start" data-busy="${S.busy === 'start' ? '1' : ''}" ${S.busy === 'start' ? 'disabled' : ''}>${icon('spark')} ${S.busy === 'start' ? '正在创建…' : '开始制作'}</button>
+        <button type="button" class="wb-btn wb-btn--ghost" data-action="manual-open">${icon('doc')} 指定选题</button>` : `<a class="wb-btn wb-btn--ghost" href="#/xhs/trends?account=${encodeURIComponent(S.accountId)}">${icon('topics')} 热点中心</a><a class="wb-btn wb-btn--ghost" href="#/xhs/accounts">${icon('user')} 账号管理</a>`}
         <button type="button" class="wb-btn wb-btn--ghost" data-action="history-open">${icon('folder')} 历史作品${works ? ` <span class="xsp-count">${works}</span>` : ''}</button>
       </div>
-      <div class="xsp-hero-meta"><span class="xsp-mcp-dot ${acc.logged_in ? 'is-ok' : 'is-warn'}"></span>${acc.logged_in ? '账号已登录 · 可直接发布' : '账号未登录 · 到「账号定位」扫码'}<span class="xsp-hero-sep">·</span><span>${esc(acc.xhs_id || '')}</span></div>
+      <div class="xsp-hero-meta"><span class="xsp-mcp-dot ${acc.logged_in ? 'is-ok' : 'is-warn'}"></span>${acc.logged_in ? '已绑定真实登录账号' : '未绑定真实账号 · 到「账号管理」扫码'}<span class="xsp-hero-sep">·</span><span>${esc(acc.xhs_id || '账号待绑定')}</span></div>
     </div>
   </section>`;
+}
+
+function renderWorkflowPending(acc) {
+  return `<div class="wb-card xsp-welcome xsp-pending-wf">
+    <div class="xsp-welcome-icon">${icon('spark')}</div>
+    <h3>${esc(acc.name || '')} 的专属内容制作流程待接入</h3>
+    <p>这个账号已配好定位、受众、内容方向、关键词和专属提示词；数据看板、热点榜单、AI 候选选题与选题保存管理都已独立可用。本轮不会把手机参数对比工作流强行套到它身上。</p>
+    <div class="xsp-welcome-actions">
+      <a class="wb-btn wb-btn--primary" href="#/xhs/trends?account=${encodeURIComponent(S.accountId)}">${icon('topics')} 去看这块赛道的热点</a>
+      <a class="wb-btn wb-btn--ghost" href="#/xhs/dashboard?account=${encodeURIComponent(S.accountId)}">${icon('overview')} 看该账号数据</a>
+      <a class="wb-btn wb-btn--ghost" href="#/xhs/accounts">${icon('user')} 编辑账号配置</a>
+    </div>
+    <p class="xsp-muted">制作工作流接入后，这里会出现该账号的专属节点和制作入口。当前可以先从热点中心生成并保存选题候选。</p>
+  </div>`;
 }
 
 function renderWelcome() {
@@ -320,10 +352,10 @@ function renderWelcome() {
   return `<div class="wb-card xsp-welcome">
     <div class="xsp-welcome-icon">${icon('spark')}</div>
     <h3>还没有作品，从今天的选题开始</h3>
-    <p>点一次「开始制作」，AI 会自动选一个当前账号的选题，读图库真实参数、生成对比图和文案；制作完成后先在这里预览，再审核发布。</p>
-    <div class="xsp-welcome-actions"><button type="button" class="wb-btn wb-btn--primary" data-action="start">${icon('spark')} 开始制作</button><button type="button" class="wb-btn wb-btn--ghost" data-action="manual-open">${icon('doc')} 指定机型和选题</button></div>
-    ${tlist ? `<div class="xsp-welcome-topics"><div class="xsp-welcome-kicker">选题库 · 来自业务素材库</div><ul>${tlist}</ul></div>` : '<div class="xsp-welcome-topics">当前账号没有手机选题，请用「指定选题」手动选机型。</div>'}
-    <div class="xsp-welcome-accounts"><div class="xsp-welcome-kicker">托管账号 · 扫码登录 / 新增</div>${renderManagedAccounts()}</div>
+    <p>点一次「开始制作」，AI 会自动选一个当前账号的选题，读图库真实参数、生成 Seedream 风格图、封面和文案；制作完成后先在这里预览，再审核发布。</p>
+    <div class="xsp-welcome-actions"><button type="button" class="wb-btn wb-btn--primary" data-action="start">${icon('spark')} 开始制作</button><button type="button" class="wb-btn wb-btn--ghost" data-action="manual-open">${icon('doc')} 指定机型和选题</button><a class="wb-btn wb-btn--ghost" href="#/xhs/trends?account=${encodeURIComponent(S.accountId)}">${icon('topics')} 去热点中心选题</a></div>
+    ${tlist ? `<div class="xsp-welcome-topics"><div class="xsp-welcome-kicker">飞书业务素材库 · 已有选题</div><ul>${tlist}</ul></div>` : '<div class="xsp-welcome-topics">这个账号暂时没有飞书业务素材库选题，可以从热点中心生成选题，或用「指定选题」手动选机型。</div>'}
+    <p class="xsp-muted">账号资料、扫码登录和配置编辑都在左侧「账号管理」；工作流里不再有「账号定位」节点。</p>
   </div>`;
 }
 
@@ -339,11 +371,12 @@ function renderWork(w) {
       </div>
       <div class="xsp-work-actions">
         ${w.status === 'failed' ? `<button type="button" class="wb-btn wb-btn--warn wb-btn--sm" data-action="retry">${icon('refresh')} 失败重试</button>` : ''}
-        ${(w.status !== 'generating' && w.status !== 'published') ? `<button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="restart-confirm">${icon('refresh')} 清除旧稿重做</button>` : ''}
+        ${(w.status !== 'generating' && w.status !== 'published' && w.status !== 'awaiting_topic') ? `<button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="restart-confirm">${icon('refresh')} 清除旧稿重做</button>` : ''}
         ${(w.status === 'ready' || w.status === 'published') ? `<button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="video-carry">${icon('video')} 带入图文视频</button>` : ''}
-        <button type="button" class="wb-btn wb-btn--primary wb-btn--sm" data-action="goto-publish" ${w.status === 'generating' ? 'disabled' : ''}>${icon('arrow-up-right')} 审核发布</button>
+        <button type="button" class="wb-btn wb-btn--primary wb-btn--sm" data-action="goto-publish" ${(w.status === 'generating' || w.status === 'awaiting_topic') ? 'disabled' : ''}>${icon('arrow-up-right')} 审核发布</button>
       </div>
     </div>
+    ${w.status === 'awaiting_topic' ? `<div class="xsp-banner xsp-banner--info">${icon('doc')}<div><strong>热点选题已带入，还没开始制作</strong><span>确认右侧推荐机型后点「开始制作」，系统才开始自动生成；没点之前不会消耗模型。</span></div><button type="button" class="wb-btn wb-btn--warn wb-btn--sm" data-action="start-draft">${icon('spark')} 开始制作</button></div>` : ''}
     ${w.status === 'needs_update' ? `<div class="xsp-banner xsp-banner--warn">${icon('clock')}<div><strong>上游已修改，后续步骤还留着旧结果</strong><span>已按你的修改更新上游节点；下面的下游还没有重新生成。点「继续生成后续」才继续。</span></div><button type="button" class="wb-btn wb-btn--warn wb-btn--sm" data-action="run-stale">${icon('refresh')} 继续生成后续</button></div>` : ''}
     ${w.error ? `<div class="xsp-banner xsp-banner--bad">${icon('alert')}<div><strong>制作卡在这一步</strong><span>${esc(w.error)}</span></div>${w.status === 'failed' ? `<button type="button" class="wb-btn wb-btn--warn wb-btn--sm" data-action="retry">重试</button>` : ''}</div>` : ''}
     ${S.actionError ? `<div class="xsp-banner xsp-banner--bad">${icon('alert')}<div><strong>刚才的操作没有完成</strong><span>${esc(S.actionError)}</span></div><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="clear-error">知道了</button></div>` : ''}
@@ -376,6 +409,9 @@ function renderFlow(w) {
 }
 
 function renderCenter(w) {
+  if (w.status === 'awaiting_topic') {
+    return `<div class="wb-card xsp-centercard xsp-stage-empty xsp-stage-draft"><span class="xsp-draft-mark">${icon('doc')}</span><h3>选题已带入，等你确认后开始制作</h3><p>${esc((w.topic && w.topic.title_hint) || '尚未命名选题')} · ${esc((w.topic && w.topic.angle) || '')}</p><p class="xsp-hint">右侧可以修改推荐机型，再点「开始制作」；未点之前不会消耗模型或填写正文。</p></div>`;
+  }
   if (!w.images || !w.images.length) {
     const rk = runningNode(w) || S.selectedNode;
     return `<div class="wb-card xsp-centercard xsp-stage-empty">
@@ -469,7 +505,7 @@ function renderFacts(w) {
 /* ---------------- 右侧节点调整 ---------------- */
 
 function nodeHeader(key) {
-  const labels = { account: '账号定位', topic: '选题', models: '对比机型', data: '数据采集', analysis: '参数差异', images: '图片生成', copy: '文案生成', compose: '合成作品', publish: '审核发布' };
+  const labels = { topic: '选题', models: '对比机型', data: '数据采集', analysis: '参数差异', images: '图片生成', copy: '文案生成', compose: '合成作品', publish: '审核发布' };
   return `<div class="xsp-adjust-head"><div><span class="xsp-eyebrow">节点调整</span><h3>${esc(labels[key] || key)}</h3></div><span class="xsp-node-badge">${esc(labels[key] || key)}</span></div>`;
 }
 
@@ -485,9 +521,11 @@ function renderAdjust(w) {
   if (nodeOf(w, key).status === 'stale') {
     return `${nodeHeader(key)}<div class="xsp-lock">${icon('clock')} 这个节点待重做<p>上游内容已经修改，下面还是旧结果。请先点顶部的「继续生成后续」，再按新内容修改这一步。</p><button type="button" class="wb-btn wb-btn--warn wb-btn--sm" data-action="run-stale">${icon('refresh')} 继续生成后续</button></div>`;
   }
+  if (w.status === 'awaiting_topic' && key !== 'topic') {
+    return `${nodeHeader(key)}<div class="xsp-lock">${icon('clock')} 先确认选题并开始制作<p>这条作品来自热点中心的待确认选题，还没有开始生成。请先回到「选题」节点，确认推荐机型后点「开始制作」。</p><button type="button" class="wb-btn wb-btn--warn wb-btn--sm" data-action="goto-topic">${icon('doc')} 回到选题</button></div>`;
+  }
   try {
     switch (key) {
-      case 'account': return nodeHeader(key) + renderAccountNode(w);
       case 'topic': return nodeHeader(key) + renderTopicNode(w);
       case 'models': return nodeHeader(key) + renderModelsNode(w);
       case 'data': return nodeHeader(key) + renderDataNode(w);
@@ -542,14 +580,60 @@ function renderAccountNode(w) {
     <p class="xsp-hint">${icon('info', 'wb-ico--sm')} 扫码后自动读取这个账号的昵称、小红书号、主页简介、所在地、头像和互动数据；同号自动更新，新号自动加入托管账号并保存它自己的登录态。切换账号时按需恢复，不用重复扫码。</p>`;
 }
 
+function topicRefHtml(t) {
+  const refs = (t.source_refs || []).slice(0, 6).map((r) => r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noreferrer">${esc(r.title || '参考来源')} ↗</a>` : esc(r.title || '参考来源')).join(' · ');
+  return refs ? `<div class="xsp-topic-refs"><span>参考来源：</span>${refs}</div>` : '';
+}
+
+function topicIdeaList(compact = false) {
+  const ideas = (S.ideas || []).slice(0, compact ? 3 : 5);
+  if (!ideas.length) return '';
+  return ideas.map((i) => `<div class="xsp-topic-idea"><div><strong>${esc(i.title || '未命名候选')}</strong>${i.angle ? `<p>${esc(i.angle)}</p>` : ''}${i.reason ? `<small>推荐理由：${esc(i.reason.slice(0, 160))}</small>` : ''}</div>
+    <button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="topic-use-idea" data-idea-id="${esc(i.id)}">带入工作流</button></div>`).join('');
+}
+
 function renderTopicNode(w) {
   const t = w.topic || {};
+  const acc = account();
   const cur = t.id || '';
+  const awaiting = w.status === 'awaiting_topic';
   const others = (S.topics || []).filter((x) => x.id !== cur);
-  return `<div class="xsp-topic-now"><span class="xsp-eyebrow">当前选题</span><strong>${esc(t.title_hint || '同价位参数对比')}</strong><p>${esc(t.angle || '')}</p><div class="xsp-source-lines"><span>${esc(t.source || '')}</span>${t.date_label ? `<span>${esc(t.date_label)}</span>` : ''}</div></div>
+  const links = `<div class="xsp-topic-entry-grid">
+    <a class="xsp-topic-entry" href="#/xhs/trends?account=${encodeURIComponent(S.accountId)}&window=24h"><b>今日热点推荐</b><small>看该赛道近 24 小时样本</small></a>
+    <a class="xsp-topic-entry" href="#/xhs/trends?account=${encodeURIComponent(S.accountId)}&tab=authors"><b>热门笔记和对标博主</b><small>看榜单、作者与代表作品</small></a>
+    <button type="button" class="xsp-topic-entry" data-action="topic-ai" ${S.ideaBusy ? 'disabled' : ''}><b>${S.ideaBusy ? 'AI 正在生成候选…' : 'AI 推荐选题'}</b><small>结合账号定位与热点参考</small></button>
+    <button type="button" class="xsp-topic-entry" data-action="manual-open"><b>手动指定选题</b><small>自己指定两款真实机型</small></button>
+    <button type="button" class="xsp-topic-entry" data-action="topic-focus-seed"><b>飞书业务素材库</b><small>看已落盘的选题库</small></button>
+    <a class="xsp-topic-entry" href="#/xhs/trends?account=${encodeURIComponent(S.accountId)}"><b>从热点中心带入的选题</b><small>选热点 → AI 生成候选 → 带入</small></a>
+  </div>`;
+  const ideasBlock = (S.ideas || []).length ? `<h4 class="xsp-sub">已保存的 AI 候选选题</h4><div class="xsp-topic-ideas">${topicIdeaList(awaiting)}</div>` : `<p class="xsp-hint">${icon('info', 'wb-ico--sm')} 还没有 AI 候选选题。点「AI 推荐选题」会结合该赛道热榜（或选题篮里的参考）生成 3–5 个候选；也可在热点中心挑选来源后生成。</p>`;
+  if (awaiting) {
+    const no = S.modelOptions || [];
+    const lid = (t.left && t.left.model_id) || '';
+    const rid = (t.right && t.right.model_id) || '';
+    const sel = (id, val) => `<option value="">请选择</option>${no.map((m) => `<option value="${esc(m.model_id)}" ${m.model_id === val ? 'selected' : ''}>${esc(m.name)}（图库 ${esc(m.model_id)}）</option>`).join('')}`;
+    return `<div class="xsp-topic-now xsp-topic-now--draft"><span class="xsp-eyebrow">已从热点中心带入 · 待确认</span><strong>${esc(t.title_hint || '未命名选题')}</strong><p>${esc(t.angle || '')}</p>
+      ${t.reason ? `<p class="xsp-topic-reason"><b>推荐理由：</b>${esc(t.reason)}</p>` : ''}${t.outline ? `<p class="xsp-topic-reason"><b>内容概要：</b>${esc(t.outline)}</p>` : ''}
+      <div class="xsp-source-lines"><span>${esc(t.source || '热点中心 · AI 候选选题')}</span></div>${topicRefHtml(t)}</div>
+      <div class="xsp-draft-models"><h4 class="xsp-sub">AI 推荐的真实对比机型（可人工修改）</h4>
+        <label>主型号<select id="xspDraftLeft">${sel('left', lid)}</select></label>
+        <label>对比型号<select id="xspDraftRight">${sel('right', rid)}</select></label>
+        <button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="save-draft-models">保存推荐机型</button></div>
+      <div class="xsp-btn-row"><button type="button" class="wb-btn wb-btn--primary" data-action="start-draft">${icon('spark')} 开始制作</button>
+        <a class="wb-btn wb-btn--ghost wb-btn--sm" href="#/xhs/trends?account=${encodeURIComponent(S.accountId)}">${icon('topics')} 回热点中心换选题</a></div>
+      <p class="xsp-hint">${icon('info', 'wb-ico--sm')} 选题确认后点「开始制作」：系统才自动跑机型 → 图库数据 → 参数差异 → Seedream 风格图 → 文案 → 预检；之后仍可在节点里调整。</p>
+      ${ideasBlock}
+      <div class="xsp-topic-seed-anchor" id="xspTopicSeed"></div>`;
+  }
+  return `<div class="xsp-topic-now"><span class="xsp-eyebrow">当前选题</span><strong>${esc(t.title_hint || '尚未选择选题')}</strong><p>${esc(t.angle || '')}</p>
+      <div class="xsp-source-lines"><span>${esc(t.source || '')}</span>${t.date_label ? `<span>${esc(t.date_label)}</span>` : ''}</div>${topicRefHtml(t)}</div>
     <div class="xsp-btn-row"><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="reroll-topic" ${(S.topics.length < 2 && w.mode !== 'manual') ? 'disabled' : ''}>${icon('refresh')} 换一个选题</button><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="manual-open">${icon('doc')} 指定选题</button></div>
-    <p class="xsp-hint">${icon('info', 'wb-ico--sm')} 换题会重新取机型、参数、图片和文案；已经手动改过的文案会被新题覆盖。</p>
-    ${others.length ? `<h4 class="xsp-sub">选题库（业务素材表）</h4><div class="xsp-topic-list">${others.map((x) => `<button type="button" class="xsp-topic-item" data-action="pick-topic" data-topic-id="${esc(x.id)}"><strong>${esc(x.title_hint || '')}</strong><small>${esc(x.date_label || '')} · ${esc(x.left || '')} × ${esc(x.right || '')}</small></button>`).join('')}</div>` : ''}`;
+    <p class="xsp-hint">${icon('info', 'wb-ico--sm')} 换题或选素材库只会把下游标「待重做」，旧结果先保留；点「继续生成后续」才重跑。</p>
+    ${links}
+    ${S.topicError ? `<div class="xsp-banner xsp-banner--bad">${icon('alert')}<div><strong>AI 选题没生成</strong><span>${esc(S.topicError)}</span></div></div>` : ''}
+    ${ideasBlock}
+    <h4 class="xsp-sub" id="xspTopicSeedTitle">飞书业务素材库（${others.length}）</h4>
+    ${others.length ? `<div class="xsp-topic-list" id="xspTopicSeed">${others.map((x) => `<button type="button" class="xsp-topic-item" data-action="pick-topic" data-topic-id="${esc(x.id)}"><strong>${esc(x.title_hint || '')}</strong><small>${esc(x.date_label || '')} · ${esc(x.left || '')} × ${esc(x.right || '')}</small></button>`).join('')}</div>` : '<div class="xsp-topic-seed-empty" id="xspTopicSeed">这个账号暂无飞书业务素材库选题。</div>'}`;
 }
 
 function modelSearchHtml(side) {
@@ -685,14 +769,14 @@ function renderPublishNode(w) {
   const pendingAck = last.status === 'failed';
   const can = ready && logged && !S.publishing && (!pendingAck || S.dupCheck);
   return `<div class="xsp-publish-account ${logged ? 'is-ok' : 'is-off'}">${icon(logged ? 'check' : 'alert', 'wb-ico--sm')}<span>发布账号：<strong>${esc(acc.name || '')}</strong>（${esc(acc.xhs_id || '')}）${logged ? ' · 已登录' : ' · 未登录'}</span></div>
-    ${!logged ? `<div class="xsp-banner xsp-banner--warn">${icon('info')}<div><span>请先到第一个节点「账号定位」扫码登录这个账号。</span></div></div>` : ''}
+    ${!logged ? `<div class="xsp-banner xsp-banner--warn">${icon('info')}<div><span>请到左侧「账号管理」为这个账号扫码绑定真实登录账号。</span></div></div>` : ''}
     ${w.validation ? checkList(w.validation.checks) : ''}
     ${pendingAck ? `<div class="xsp-banner xsp-banner--warn">${icon('alert')}<div><strong>上一次发布没有收到成功回执</strong><span>${esc(last.error || '请先到小红书确认是否已经发出，再决定是否重试。')}</span></div></div>
       <label class="xsp-confirm-check"><input type="checkbox" id="xspDupCheck" ${S.dupCheck ? 'checked' : ''} /> 我已登录小红书确认上一次没有发出去，同意再发布</label>` : ''}
     ${S.publishError ? `<div class="xsp-banner xsp-banner--bad">${icon('alert')}<div><strong>发布没有完成</strong><span>${esc(S.publishError)}</span></div></div>` : ''}
     ${p.published_at ? renderPublishedBadge(w) : `<button type="button" class="wb-btn wb-btn--primary wb-btn--lg xsp-publish-main" data-action="publish-confirm" ${can ? '' : 'disabled'}>${icon('arrow-up-right')} ${S.publishing ? '正在发布，请稍候…' : '确认发布'}</button>
       ${!ready ? `<p class="xsp-hint">${icon('info', 'wb-ico--sm')} 预检通过后这里才可以发布；当前状态：${esc(statusLabel(w.status))}</p>` : ''}
-      ${!logged ? '<p class="xsp-hint">账号登录在「账号定位」节点里管理（扫码登录 / 加号新增）。</p>' : ''}`}
+      ${!logged ? '<p class="xsp-hint">登录与绑定都在左侧「账号管理」；工作流的「审核发布」只负责预检和确认发布。</p>' : ''}`}
     <p class="xsp-hint">${icon('shield', 'wb-ico--sm')} 点击「确认发布」即按当前账号公开发布，并声明「笔记含 AI 合成内容」；成功后回读账号主页并保存回执。</p>`;
 }
 
@@ -914,6 +998,15 @@ async function doManualSearch(side) {
   } catch (e) { showToast(errorDetail(e), 'error'); }
 }
 
+async function refreshIdeas() {
+  try {
+    const r = await api(`${OPS}/creative?account_id=${encodeURIComponent(S.accountId)}`);
+    if (!alive || !S) return;
+    S.ideas = r.ideas || []; S.modelOptions = r.model_options || []; S.creative = r;
+  } catch (_) { /* 选题候选不是阻断项 */ }
+}
+
+
 async function flushCopy() {
   const w = S.work; if (!w) return;
   const t = document.getElementById('xspCopyTitle'); const b = document.getElementById('xspCopyBody'); const g = document.getElementById('xspCopyTags');
@@ -929,7 +1022,7 @@ async function publishConfirm() {
   const last = (S.work.publish || {}).last_attempt || {};
   if (last.status === 'failed' && !S.dupCheck) { showToast('请先确认上一次没有发出去', 'info'); return; }
   const acc = account();
-  if (!acc.logged_in) { showToast('请先到「账号定位」扫码登录这个账号', 'info'); return; }
+  if (!acc.logged_in) { showToast('请到左侧「账号管理」为这个账号扫码绑定真实登录账号', 'info'); return; }
   const vis = acc.publish_visibility || '公开可见';
   S.publishing = true; S.publishError = ''; renderAll();
   try {
@@ -1075,6 +1168,48 @@ async function onClick(e) {
       const rk = runningNode(w); if (rk) S.selectedNode = rk;
       renderAll();
       if (w.status === 'generating') startPoll();
+      return;
+    }
+    if (act === 'goto-topic') { S.selectedNode = 'topic'; S.autoFollow = false; renderAll(); return; }
+    if (act === 'topic-focus-seed') { const el2 = document.getElementById('xspTopicSeedTitle'); if (el2) el2.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (act === 'topic-ai') {
+      if (S.ideaBusy) return;
+      S.ideaBusy = '1'; S.topicError = ''; renderAll();
+      try {
+        const r = await api(`${OPS}/creative/generate`, { method: 'POST', body: { account_id: S.accountId }, timeout: 240000 });
+        await refreshIdeas();
+        showToast(`已生成 ${r.ideas?.length || 0} 个候选选题`, 'ok', 3600);
+      } catch (e) { S.topicError = errorDetail(e, 'AI 选题生成失败'); }
+      finally { S.ideaBusy = ''; if (alive && S) renderAll(); }
+      return;
+    }
+    if (act === 'topic-use-idea') {
+      const r = await api(`${OPS}/creative/ideas/${encodeURIComponent(el.dataset.ideaId || '')}/to-workflow`, { method: 'POST', timeout: 60000 });
+      if (r && r.work_id) { await loadWork(r.work_id, true); S.selectedNode = 'topic'; renderAll(); showToast('选题已带入，可确认推荐机型后开始制作', 'ok', 3600); }
+      return;
+    }
+    if (act === 'save-draft-models') {
+      const lid = (document.getElementById('xspDraftLeft') || {}).value || '';
+      const rid = (document.getElementById('xspDraftRight') || {}).value || '';
+      const w = await api(`${API}/works/${encodeURIComponent(S.work.id)}/draft-models`, { method: 'POST', body: { left_model_id: lid, right_model_id: rid }, timeout: 60000 });
+      S.work = w; renderAll(); showToast('推荐机型已更新', 'ok'); return;
+    }
+    if (act === 'start-draft') {
+      if (S.busy === 'start-draft') return;
+      S.busy = 'start-draft'; S.actionError = ''; renderAll();
+      try {
+        // 如果业务刚在右侧改了推荐机型但没点“保存推荐机型”，开始前先自动落盘再开始。
+        const ls = (document.getElementById('xspDraftLeft') || {}).value || '';
+        const rs = (document.getElementById('xspDraftRight') || {}).value || '';
+        const ct = S.work.topic || {};
+        if (ls && rs && (ls !== (ct.left || {}).model_id || rs !== (ct.right || {}).model_id)) {
+          S.work = await api(`${API}/works/${encodeURIComponent(S.work.id)}/draft-models`, { method: 'POST', body: { left_model_id: ls, right_model_id: rs }, timeout: 60000 });
+        }
+        const w = await api(`${API}/works/${encodeURIComponent(S.work.id)}/start-draft`, { method: 'POST', timeout: 60000 });
+        S.work = w; S.autoFollow = true; S.busy = '';
+        if (w.status === 'generating') { const rk = runningNode(w); if (rk) S.selectedNode = rk; }
+        renderAll(); if (w.status === 'generating') startPoll();
+      } catch (e) { S.busy = ''; S.actionError = errorDetail(e, '开始制作失败'); renderAll(); showToast(S.actionError, 'error', 5000); }
       return;
     }
     if (act === 'reroll-topic') { await doRegenerate('topic'); return; }
