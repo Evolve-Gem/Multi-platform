@@ -119,18 +119,22 @@ function renderSourceList() {
 }
 
 function renderTrendsBody(t) {
-  if (S.trend?.empty) {
-    return `<div class="xop-empty xop-empty--big"><strong>这个赛道还没有热榜样本</strong><p>${esc(S.trend.message || '点「刷新本赛道」开始只读采集。')}</p><button type="button" class="wb-btn wb-btn--primary wb-btn--sm" data-action="trend-refresh">${icon('refresh')} 刷新本赛道</button></div>`;
+  if (!t) {
+    return `<div class="xop-empty xop-empty--big xop-trend-loading"><span class="wb-spinner"></span><strong>正在加载这个赛道…</strong><p>正在读取该账号的关键词榜单、对标博主和选题篮。</p></div>`;
   }
-  if (S.tab === 'authors') return renderAuthors(S.trend);
-  if (S.tab === 'topics') return renderTopics(S.trend);
-  return renderNotes(S.trend);
+  if (t.empty) {
+    return `<div class="xop-empty xop-empty--big"><strong>这个赛道还没有热榜样本</strong><p>${esc(t.message || '点「刷新本赛道」开始只读采集。')}</p><button type="button" class="wb-btn wb-btn--primary wb-btn--sm" data-action="trend-refresh">${icon('refresh')} 刷新本赛道</button></div>`;
+  }
+  if (S.tab === 'authors') return renderAuthors(t);
+  if (S.tab === 'topics') return renderTopics(t);
+  return renderNotes(t);
 }
 
 function render() {
   if (!alive || !S || S._dead || !HOST) return;
   const acc = (S.accounts || []).find((a) => a.id === S.accountId) || {};
   const t = S.trend || {};
+  const loadingTrend = !S.trend;
   const sample = t.sample || {};
   const kwText = S.kwDraft != null ? S.kwDraft : (S.keywordsDraft || (acc.keywords || []).join('、'));
   const sortOps = NOTE_SORTS.map(([k, l]) => `<option value="${k}" ${S.noteSort === k ? 'selected' : ''}>${l}</option>`).join('');
@@ -140,7 +144,7 @@ function render() {
       <h2>热点中心</h2><p>五个账号各走自己的赛道关键词。榜单是「关键词 + 时间窗」的站内搜索样本，明确标注采样范围和更新时间，不是小红书官方全站榜。</p></div>
       <div class="xop-actions"><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="trend-refresh" ${S.busy ? 'disabled' : ''}>${icon('refresh')} 刷新本赛道</button></div></div>
     <div class="xop-account-switch">${(S.accounts || []).map((a) => `<button type="button" class="xop-acct-tab ${a.id === S.accountId ? 'is-on' : ''}" data-action="trend-account" data-id="${esc(a.id)}"><span class="xop-acct-avatar">${a.profile?.avatar ? `<img src="${esc(a.profile.avatar)}" alt="" />` : esc(initial(a.name))}</span><strong>${esc(a.name)}</strong>${roleTag(a)}</button>`).join('')}</div>
-    <div class="xop-meta-strip"><span>账号：<b>${esc(acc.name || '')}</b></span><span>样本更新时间 <b>${esc(t.updated_at ? fmtWhen(t.updated_at) : '未采集')}</b></span><span>近${S.window === '24h' ? '24小时' : '7天'}样本 <b>${esc(String(sample.note_count ?? 0))}</b> 条 · 查询 <b>${esc(String(sample.query_count ?? (t.sample?.queries || []).length ?? 0))}</b> 次 · 详情补齐 <b>${esc(String(sample.detail_fetched ?? 0))}</b></span></div>
+    <div class="xop-meta-strip"><span>账号：<b>${esc(acc.name || '')}</b></span>${loadingTrend ? '<span>正在读取该账号的赛道数据…</span>' : `<span>样本更新时间 <b>${esc(t.updated_at ? fmtWhen(t.updated_at) : '未采集')}</b></span><span>近${S.window === '24h' ? '24小时' : '7天'}样本 <b>${esc(String(sample.note_count ?? 0))}</b> 条 · 查询 <b>${esc(String(sample.query_count ?? (t.sample?.queries || []).length ?? 0))}</b> 次 · 详情补齐 <b>${esc(String(sample.detail_fetched ?? 0))}</b></span>`}</div>
     <div class="xop-toolbar xop-toolbar--between"><div class="xop-tabs">${['24h', '7d'].map((w) => `<button type="button" class="xop-tab ${S.window === w ? 'is-on' : ''}" data-action="trend-window" data-window="${w}">${w === '24h' ? '近24小时' : '近7天'}</button>`).join('')}</div>
       <span class="xop-explainer">来源：${esc(t.source || '小红书站内搜索 · 关键词样本，非官方全站榜')}</span></div>
     <div id="xopJobSlot">${jobLine(S.job)}</div>
@@ -152,7 +156,7 @@ function render() {
       <section class="xop-card xop-trends-main">
         <div class="xop-main-tabs">${tabHtml}
           ${S.tab === 'notes' ? `<label class="xop-sortline">按真实指标排序<select id="xopNoteSort">${sortOps}</select></label>` : ''}</div>
-        ${renderTrendsBody(t)}
+        ${renderTrendsBody(S.trend)}
       </section>
       <aside class="xop-card xop-tray"><div class="xop-tray-head"><h3>选题篮 <span class="xop-count-inline">${esc(String((S.creative?.sources || []).length))}</span></h3><button type="button" class="xop-textbtn" data-action="clear-tray" ${(S.creative?.sources || []).length ? '' : 'disabled'}>清空</button></div>
         <div class="xop-tray-list">${renderSourceList()}</div>
@@ -166,17 +170,18 @@ function render() {
 }
 
 async function loadCreative() {
-  const r = await api(`${OPS}/creative?account_id=${encodeURIComponent(S.accountId)}`);
-  if (!alive || !S || S._dead) return;
+  const aid = S.accountId;
+  const r = await api(`${OPS}/creative?account_id=${encodeURIComponent(aid)}`);
+  if (!alive || !S || S._dead || S.accountId !== aid) return;
   S.creative = r;
   S.keywordsDraft = null;
   S.kwDraft = null;
 }
 
 async function loadTrend() {
-  const st = S;
-  const r = await api(`${OPS}/trends?account_id=${encodeURIComponent(S.accountId)}&window=${encodeURIComponent(S.window)}`);
-  if (!alive || S !== st || st._dead) return;
+  const st = S, aid = S.accountId, win = S.window;
+  const r = await api(`${OPS}/trends?account_id=${encodeURIComponent(aid)}&window=${encodeURIComponent(win)}`);
+  if (!alive || S !== st || st._dead || S.accountId !== aid || S.window !== win) return;
   S.trend = r;
   if (!r.empty) S.keywordsDraft = null;
   paint();
@@ -268,7 +273,7 @@ async function onClick(e) {
   const act = el.dataset.action;
   try {
     if (act === 'trend-tab') { S.tab = el.dataset.tab || 'notes'; paint(); return; }
-    if (act === 'trend-window') { S.window = el.dataset.window || '7d'; history.replaceState(null, '', '#/xhs/trends?account=' + encodeURIComponent(S.accountId) + '&window=' + S.window); paint(); await loadTrend(); return; }
+    if (act === 'trend-window') { S.window = el.dataset.window || '7d'; S.trend = null; history.replaceState(null, '', '#/xhs/trends?account=' + encodeURIComponent(S.accountId) + '&window=' + S.window); paint(); await loadTrend(); return; }
     if (act === 'trend-account') {
       const id = el.dataset.id || ''; if (!id || id === S.accountId) return;
       S.accountId = id; S.trend = null; S.creative = null; S.job = null; S.busy = ''; S.noteSort = 'total'; S.manual = ''; S.kwDraft = null;
