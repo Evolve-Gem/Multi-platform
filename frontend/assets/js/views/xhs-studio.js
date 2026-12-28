@@ -225,7 +225,7 @@ function renderHero(acc) {
       <div>
         <div class="xsc-eyebrow">小红书运营 / 专属内容工作室</div>
         <h2>五个账号，各做各的内容</h2>
-        <p>选账号 → 选题 → 制作 → 可改可重做 → 预览 → 审核发布。参数号继续走原来的八节点参数对比工作流。</p>
+        <p>选账号 → 选题 → 制作 → 可改可重做 → 预览 → 审核发布。五个账号都在这一个工作室里；参数对比旧页只保留作历史与手动选机型入口。</p>
       </div>
       <div class="xsc-hero-actions">
         <button type="button" class="wb-btn wb-btn--primary" data-action="new-work">${icon('plus')} 新建作品</button>
@@ -308,14 +308,17 @@ function renderLauncher(openedFromWork) {
         </section>
         <section class="wb-card xsc-side-card">
           <div class="xsc-section-head"><div><h3>手动选题</h3><p>运营人员自己的想法也可以直接进入同一套工作流。</p></div></div>
-          <label class="xsc-field"><span>标题 / 主题（必填，≤60字）</span><input id="xscManualTitle" maxlength="60" value="${esc(S.manual.title || '')}" placeholder="例如：宿舍窗边怎么拍出片"></label>
+          ${S.accountId === 'apai'
+            ? `<p class="xsc-hint">参数对比号需要两款真实图库机型：请在上方飞书 3C 选题或 AI 候选里选择（都带真实机型与价格口径）。</p>
+               <p class="xsc-hint">需要自己指定两款机型，或查看旧版参数对比历史：<a href="#/xhs/platform?account=apai">打开旧版参数对比页（仅历史与手动选机型）</a>。</p>`
+            : `<label class="xsc-field"><span>标题 / 主题（必填，≤60字）</span><input id="xscManualTitle" maxlength="60" value="${esc(S.manual.title || '')}" placeholder="例如：宿舍窗边怎么拍出片"></label>
           <label class="xsc-field"><span>切入角度（可选）</span><textarea id="xscManualAngle" rows="2" placeholder="写给谁看？从什么角度讲？不承诺什么？">${esc(S.manual.angle || '')}</textarea></label>
           <label class="xsc-field"><span>提纲 / 事实边界（可选）</span><textarea id="xscManualOutline" rows="3" placeholder="要点、可用事实、不能编的内容">${esc(S.manual.outline || '')}</textarea></label>
           <div class="xsc-actions">
             <button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="manual-start" data-mode="draft" ${S.busy ? 'disabled' : ''}>${icon('doc')} 存为草稿</button>
             <button type="button" class="wb-btn wb-btn--primary wb-btn--sm" data-action="manual-start" data-mode="auto" ${S.busy ? 'disabled' : ''}>${icon('spark')} 直接开始</button>
           </div>
-          <p class="xsc-hint">存为草稿只锁题、不调用模型；直接开始会立刻调用文案 / 生图（官方号还有配音与视频生成）。</p>
+          <p class="xsc-hint">存为草稿只锁题、不调用模型；直接开始会立刻调用文案 / 生图（官方号还有配音与视频生成）。</p>`}
         </section>
         <section class="wb-card xsc-side-card xsc-side-note">
           <h3>${icon('info')} 这套流程怎么用</h3>
@@ -396,7 +399,10 @@ function renderPreview(w, acc) {
       const i = Math.max(0, Math.min(S.carousel || 0, pages.length - 1));
       S.carousel = i;
       const p = pages[i];
-      media = `<img class="xsc-media" src="${esc(p.url)}" alt="${esc(p.label || '')}" data-action="next-page">`;
+      media = `<div class="xsc-media-stack">
+        <img class="xsc-media-bg" src="${esc(p.url)}" alt="" aria-hidden="true">
+        <img class="xsc-media xsc-media--fit" src="${esc(p.url)}" alt="${esc(p.label || '')}" data-action="next-page">
+      </div>`;
     } else {
       media = `<div class="xsc-media xsc-media--empty"><span>${icon('doc')}</span><strong>图文还没生成</strong><small>${esc(nodeOf(w, 'compose').summary || '完成内容骨架和图片素材后会自动排版')}</small></div>`;
     }
@@ -407,11 +413,15 @@ function renderPreview(w, acc) {
     : '';
   return `<div class="xsc-phone-wrap">
     <div class="xsc-phone">
-      <div class="xsc-phone-top"><span>小红书 · 笔记预览</span><span>${w.kind === 'video' ? '视频 / 3:4' : '图文 / 3:4'}</span></div>
-      <div class="xsc-phone-media">${media}${dots}</div>
-      <div class="xsc-phone-foot"><span class="xsc-avatar">${esc((acc.name || '阿').slice(0, 1))}</span><span>${esc(acc.name || '')}</span><span class="xsc-phone-meta">${w.pages && w.pages.length ? w.pages.length + ' 页' : (w.video && w.video.duration ? w.video.duration + 's' : '')}</span></div>
+      <div class="xsc-phone-status"><span>9:41</span><span class="xsc-island"></span><span class="xsc-phone-sig">5G ▮▮▮</span></div>
+      <div class="xsc-phone-screen">
+        <div class="xsc-phone-top"><span>小红书 · 笔记预览</span><span>${w.kind === 'video' ? '视频 / 9:16' : '图文 / 3:4'}</span></div>
+        <div class="xsc-phone-media">${media}${dots}</div>
+        <div class="xsc-phone-foot"><span class="xsc-avatar">${esc((acc.name || '阿').slice(0, 1))}</span><span>${esc(acc.name || '')}</span><span class="xsc-phone-meta">${w.pages && w.pages.length ? w.pages.length + ' 页' : (w.video && w.video.duration ? w.video.duration + 's' : '')}</span></div>
+      </div>
+      <div class="xsc-homebar"></div>
     </div>
-    <div class="xsc-preview-note">${w.kind === 'video' ? '成片 1080×1440 / H.264 + AAC / 30fps；封面取首帧，发布时由平台自动取帧。' : '每页 1080×1440；发布前可在右侧改标题/正文/话题，再审核。'}</div>
+    <div class="xsc-preview-note">${w.kind === 'video' ? '成片 1080×1920（9:16）/ H.264 + AAC / 30fps；封面取首帧，发布时由平台自动取帧。' : '每页 1080×1440（3:4）；发布前可在右侧改标题/正文/话题，再审核。'}</div>
   </div>`;
 }
 
@@ -471,6 +481,9 @@ function renderAdjust(w) {
     case 'plan':
     case 'brief':
     case 'angle': inner = renderPlanNode(w, key); break;
+    case 'models':
+    case 'data':
+    case 'analysis': inner = renderPhoneNode(w, key); break;
     case 'scenes': inner = renderScenesNode(w); break;
     case 'images': inner = renderImagesNode(w); break;
     case 'copy': inner = renderCopyNode(w); break;
@@ -614,7 +627,35 @@ function planCardHtml(c, i, key, isStory = false) {
   </div>`;
 }
 
+function renderPhoneNode(w, key) {
+  const models = (w.topic || {}).models || [];
+  const rows = (w.analysis || {}).rows || [];
+  const dis = !accCanEdit(w) || S.busy;
+  if (key === 'models') {
+    return `<p class="xsc-hint">参数对比号只用两款真实图库机型和素材表价格；机型在选题/新建时确定，不在正文中补猜参数。</p>
+      <div class="xsc-plan-products">${models.map((m) => `<div><b>${esc(m.side || '')} · ${esc(m.name || '')}</b><small>${esc(m.condition || '')} · ${esc(m.price_text || '价格未提供')} · 图库 ${esc(m.model_id || '未收录')}</small><p>${esc(m.short || '')}</p></div>`).join('')}</div>
+      <p class="xsc-hint">想换机型：新建作品选带机型的飞书 3C 选题，或用热点中心带真实机型的 AI 候选；旧版自定义机型入口在 <a href="#/xhs/platform?account=apai">参数对比旧页</a>。</p>`;
+  }
+  return `<p class="xsc-hint">${key === 'data' ? '从图库只读机型参数，不编造、不使用非公开数据。' : '按影响决策的 8 项关键参数逐条对比；差异不直接等于体验，文案会翻译成按需求选。'}</p>
+    ${rows.length ? `<div class="xsc-phone-rows">${rows.map((r) => `<div class="xsc-phone-row"><b>${esc(r.label || r.name || '')}</b><span class="is-left">${esc(r.left || '图库暂未收录')}</span><span class="is-right">${esc(r.right || '图库暂未收录')}</span></div>`).join('')}</div>` : '<div class="xsc-empty">还没有参数对比数据，可重新采集。</div>'}
+    <div class="xsc-actions"><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="regen" data-node="${esc(key)}" ${dis ? 'disabled' : ''}>${icon('refresh')} ${key === 'data' ? '重新采集数据' : '重新计算参数差异'}</button></div>
+    <p class="xsc-hint">图库没有的参数会显示“图库暂未收录”；不会让 AI 补猜。重新采集/分析后，下游会标“待重做”，确认后点继续。</p>`;
+}
+
+function renderPhoneImagesNode(w) {
+  const models = ((w.topic || {}).models || []);
+  return `<p class="xsc-hint">参数对比号只用图库真实白底图，不用 AI 画手机；封面和参数卡由程序叠字排版。</p>
+    ${models.map((m) => {
+      const side = m.side || '';
+      const url = m.image_url || ((w.assets || {})['product_' + side] || {}).url || '';
+      return `<div class="xsc-asset-card"><div class="xsc-asset-img"><img src="${esc(url)}?v=${Date.now()}" alt="" loading="lazy"></div>
+        <div class="xsc-asset-text"><b>${esc(side)} · ${esc(m.name || '')}</b><small>${m.model_id ? '图库真实产品白底图 · ' + esc(m.model_id) : '图库暂未收录，不伪造图'}</small></div>
+        ${m.model_id ? `<button type="button" class="xsc-linklike" data-action="regen-images" data-target="product_${esc(side)}" ${S.busy || !accCanEdit(w) ? 'disabled' : ''}>换一张</button>` : ''}</div>`;
+    }).join('')}`;
+}
+
 function renderImagesNode(w) {
+  if (w.workflow === 'phone_compare') return renderPhoneImagesNode(w);
   const assets = w.assets || {};
   const cover = assets.cover || {};
   const models = ((w.topic || {}).models || []);
@@ -649,7 +690,7 @@ function renderScenesNode(w) {
       <button type="button" class="xsc-linklike" data-action="regen" data-node="scenes" data-target="${esc(s.id)}" data-feedback-key="scenes" ${S.busy || !accCanEdit(w) ? 'disabled' : ''}>重做镜头</button>
     </div>`;
   }).join('');
-  return `<p class="xsc-hint">3 个 AI 镜头由 Seedream 5.5 生成关键帧，再交给 Seedance 2.0 mini 做 3:4 动态镜头；其余场次是 Pillow 知识卡。Seedance 约 ¥0.5/秒，请按需重抽。</p>
+  return `<p class="xsc-hint">3 个 AI 镜头由 Seedream 5.5 生成关键帧，再交给 Seedance 2.0 mini 做 9:16 动态镜头；其余场次是 Pillow 知识卡。Seedance 约 ¥0.5/秒，请按需重抽。</p>
     ${cards || '<div class="xsc-empty">脚本里还没有 AI 镜头</div>'}
     ${feedbackBox('scenes', '例如：第 1 场手机发热再明显一点；第 3 场芯片特写更有科技感；不要出现品牌 logo。', btnRegen('整组重做 AI 镜头', 'scenes', { target: 'all', primary: true }))}
     <p class="xsc-hint">重做单个镜头会同时重抽关键帧和 Seedance 动态（约 1–3 分钟）；只改文案/配音不会自动重抽。</p>`;
@@ -697,7 +738,7 @@ function renderComposeNode(w) {
     const scenes = (v.scenes || []).map((s) => `<div class="xsc-timing-row"><b>${esc(s.id || '')}</b><span>${s.type === 'ai' ? 'AI 动态' : '文字卡'} · ${Number(s.start || 0).toFixed(1)}s 起</span><em>${Number(s.duration || 0).toFixed(1)}s</em></div>`).join('');
     return `<p class="xsc-hint">成片由 Pillow 逐帧绘制 + FFmpeg 编码，配音/字幕/原创 BGM 已混合。重新合成不调用外部模型，几十秒内完成。</p>
       ${v.poster_url ? `<div class="xsc-video-poster"><img src="${esc(v.poster_url)}?v=${Date.now()}" alt="成片封面"></div>` : ''}
-      <div class="xsc-qa-row">${v.qa ? check('size_1080x1440', '1080×1440') + check('fps_30', '30fps') + check('codec_h264', 'H.264') + check('has_audio', 'AAC 音轨') + check('duration_20_90', '时长') : '<span class="xsc-hint">还没有成片 QA</span>'}</div>
+      <div class="xsc-qa-row">${v.qa ? check('size_1080x1920', '1080×1920') + check('fps_30', '30fps') + check('codec_h264', 'H.264') + check('has_audio', 'AAC 音轨') + check('duration_20_90', '时长') : '<span class="xsc-hint">还没有成片 QA</span>'}</div>
       ${v.duration ? `<div class="xsc-kv"><span>时长</span><b>${Number(v.duration).toFixed(2)}s</b><span>体积</span><b>${Math.round((v.size_bytes || 0) / 1024)} KB</b><span>场景</span><b>${(v.scenes || []).length} 场</b></div>` : ''}
       ${scenes ? `<div class="xsc-timing">${scenes}</div>` : ''}
       ${v.url ? `<div class="xsc-actions"><a class="wb-btn wb-btn--ghost wb-btn--sm" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${icon('external')} 打开成片</a>${v.poster_url ? `<a class="wb-btn wb-btn--ghost wb-btn--sm" href="${esc(v.poster_url)}" target="_blank" rel="noopener noreferrer">${icon('doc')} 看封面</a>` : ''}</div>` : ''}
@@ -705,7 +746,7 @@ function renderComposeNode(w) {
   }
   const pages = w.pages || [];
   const thumbs = pages.map((p, i) => `<button type="button" class="xsc-page-thumb ${i === S.carousel ? 'is-active' : ''}" data-action="set-page" data-page="${i}"><img src="${esc(p.url)}" alt="" loading="lazy"><span>${esc(p.label || ('第 ' + (i + 1) + ' 页'))}</span></button>`).join('');
-  return `<p class="xsc-hint">当前 ${pages.length} 张 3:4 图文。重新排版不调用外部模型；想改某一页的文字，请到「${esc((w.node_defs || []).find((n) => ['plan', 'brief', 'angle'].includes(n.key))?.label || '内容骨架')}」重做对应卡片，再回来重排。</p>
+  return `<p class="xsc-hint">当前 ${pages.length} 张 3:4 图文。重新排版不调用外部模型；想改页面上的文字，请到「${esc(w.workflow === 'phone_compare' ? '对比机型 / 参数差异 / 文案' : ((w.node_defs || []).find((n) => ['plan', 'brief', 'angle'].includes(n.key))?.label || '内容骨架'))}」调整，再回来重排。</p>
     <div class="xsc-page-grid">${thumbs || '<div class="xsc-empty">还没有排版页</div>'}</div>
     <div class="xsc-actions">${btnRegen('按当前内容重新排版', 'compose', { primary: true })}<span class="xsc-hint">重排不调用外部模型；改文字去卡片节点，换图去「图片素材」。</span></div>`;
 }
