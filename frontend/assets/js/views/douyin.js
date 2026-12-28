@@ -117,7 +117,7 @@ function candidatesHtml() {
     <div class="dy-cand-main">
       <div class="dy-cand-title"><strong>${esc(c.model || '未知机型')}</strong><span class="dy-sub">${esc(c.title || '')}</span></div>
       <div class="dy-copy">${esc(short(c.caption, 108))}</div>
-      <div class="dy-meta">${esc(c.record_id)} · 原片 ${c.source_bytes ? (c.source_bytes / 1048576).toFixed(1) + ' MB' : '—'} · 成片 ${c.final_bytes ? (c.final_bytes / 1048576).toFixed(1) + ' MB' : '—'} · ${esc(c.third_title || '无三级标题')}</div>
+      <div class="dy-meta">${esc(c.record_id)} · 原片 ${c.source_bytes ? (c.source_bytes / 1048576).toFixed(1) + ' MB' : '—'} · 成片 ${c.final_bytes ? (c.final_bytes / 1048576).toFixed(1) + ' MB' : '—'} · ${esc(c.third_title || '无三级标题')} · <span class="wb-badge ${c.cached_source ? 'wb-badge--ok' : 'wb-badge--muted'}">${c.cached_source ? '原片已缓存' : '原片未缓存'}</span></div>
       ${(c.warnings || []).length ? `<div class="dy-meta dy-warnline">⚠ ${c.warnings.map(esc).join('；')}</div>` : ''}
     </div>
     <button type="button" class="wb-btn wb-btn--primary wb-btn--sm" data-dy-action="pick" data-record="${esc(c.record_id)}" ${S.busy ? 'disabled' : ''}>用这条制作</button>
@@ -146,7 +146,7 @@ function sourcePanel() {
     </div>
     <div class="dy-candlist">${candidatesHtml()}</div>
     ${works.length ? `<details class="dy-details"><summary>最近任务（${works.length}）</summary>${works.slice(0, 8).map((w) => `<a class="dy-worklink" href="#/douyin/studio?work=${encodeURIComponent(w.id)}"><b>${esc(w.current_version?.title || w.id)}</b><span>${badge(w.status_label, w.status)} · v${w.current_version?.version_no || '—'} · ${esc(w.id)}</span></a>`).join('')}</details>` : ''}
-    <p class="dy-footnote">这里的「可制作」已按：未完成 → 排除；有发布时间或发布账号 → 排除；在 8 张分账号发布表/汇总表命中 → 排除；原片或成片 token 多行重复 → 排除。候选只证明未看到已发证据，不等同平台发布成功。</p>
+    <p class="dy-footnote">这里的「可制作」已按：未完成 → 排除；有发布时间或发布账号 → 排除；在 8 张分账号发布表/汇总表命中 → 排除；原片或成片 token 多行重复 → 排除。候选只证明未看到已发证据，不等同平台发布成功。线上原片未缓存时，制作会调用服务器飞书 CLI 下载（需用户授权）。</p>
   </div>`;
 }
 
