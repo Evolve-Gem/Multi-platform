@@ -350,9 +350,9 @@ function statValue(stats, key) {
 
 function metricsHtml(items) {
   if (!items.length) return '<div class="dy-empty">待授权 · 暂无真实作品数据。未用 0 或模拟值填充。</div>';
-  return `<div class="wb-table-wrap"><table class="wb-table"><thead><tr><th>作品</th><th>来源</th><th>采集时间</th>${Object.keys(STAT_LABEL).map((k) => `<th>${esc(STAT_LABEL[k])}</th>`).join('')}</tr></thead><tbody>
+  return `<div class="wb-table-wrap"><table class="wb-table"><thead><tr><th>作品</th><th>账号</th><th>来源</th><th>采集时间 / 数据日期</th>${Object.keys(STAT_LABEL).map((k) => `<th>${esc(STAT_LABEL[k])}</th>`).join('')}</tr></thead><tbody>
     ${items.map((i) => `<tr><td><strong>${esc(i.title || i.platform_item_id)}</strong><div class="dy-meta">${esc(i.platform_item_id)}${i.url ? ` · <a href="${esc(safeUrl(i.url) || '#')}" target="_blank" rel="noopener">打开</a>` : ''}</div></td>
-      <td>${esc(i.source_label || i.source)}</td><td>${esc(fmt(i.captured_at))}<div class="dy-meta">${esc(i.data_date || '')}</div></td>
+      <td>${esc(accountName(i.account_id))}</td><td>${esc(i.source_label || i.source)}</td><td>${esc(fmt(i.captured_at))}<div class="dy-meta">${esc(i.data_date || '')}</div></td>
       ${Object.keys(STAT_LABEL).map((k) => `<td>${esc(statValue(i.stats, k))}</td>`).join('')}</tr>`).join('')}
     </tbody></table></div>`;
 }
@@ -362,6 +362,12 @@ function dashboardView() {
   const realItems = (d.items || []).filter((i) => ['official_api', 'manual_import'].includes(i.source));
   const k = d.kpis || {};
   return `<div class="wb-card dy-card">
+    <form class="dy-filter" data-dy-form="dash-filter">
+      <label>账号 <select name="account_id"><option value="">全部账号</option>${(S.accounts || []).map((a) => `<option value="${esc(a.id)}"${a.id === S.dashAccount ? ' selected' : ''}>${esc(a.name)}</option>`).join('')}</select></label>
+      <label>数据日期 <input name="data_date" type="date" value="${esc(S.dashDate || '')}"></label>
+      <button class="wb-btn wb-btn--ghost wb-btn--sm" type="submit">${icon('filter')}筛选看板</button>
+      <span class="dy-muted">可按账号 / 数据日期查看；测试记录永远不进真实合计。</span>
+    </form>
     <div class="wb-card-head"><div><div class="wb-card-title">数据看板 · 只认真实来源</div><div class="wb-card-sub">${esc(d.note || '')} 最近同步：${esc(d.last_sync ? fmt(d.last_sync.at) + (d.last_sync.ok ? '（成功）' : '（失败：' + (d.last_sync.error || '') + '）') : '还没有')}</div></div>
       <button class="wb-btn wb-btn--ghost wb-btn--sm" type="button" data-dy-action="refresh-dash">${icon('refresh')}刷新真实数据</button></div>
     ${!d.official?.ready_for_real ? `<div class="wb-alert wb-alert--warn"><strong>待授权</strong><div>${(d.official?.missing || []).map(esc).join('；')}</div></div>` : ''}
@@ -440,7 +446,10 @@ async function reloadState() {
     S.work = S.workId ? await api(`${API}/works/${encodeURIComponent(S.workId)}`) : null;
     S.jobs = (await api(`${API}/jobs?limit=80`)).jobs || [];
   } else if (S.tab === 'dashboard') {
-    S.dash = await api(`${API}/dashboard`);
+    const qs = new URLSearchParams();
+    if (S.dashAccount) qs.set('account_id', S.dashAccount);
+    if (S.dashDate) qs.set('data_date', S.dashDate);
+    S.dash = await api(`${API}/dashboard${qs.toString() ? '?' + qs.toString() : ''}`);
   }
 }
 
@@ -485,6 +494,12 @@ async function onHostSubmit(ev) {
     const f = formFields(form);
     S.model = f.model || ''; S.q = (f.q || '').trim();
     await busyRun('筛选素材…', async () => {});
+    return;
+  }
+  if (kind === 'dash-filter') {
+    const f = formFields(form);
+    S.dashAccount = f.account_id || ''; S.dashDate = f.data_date || '';
+    await busyRun('筛选看板…', async () => {});
     return;
   }
   if (kind === 'edit') {
@@ -628,13 +643,14 @@ export async function renderDouyin(host, ctx) {
     tab: ctx.tab || 'studio', workId: q.get('work') || '', work: null, works: [], allWorks: [], jobs: [],
     meta: null, accounts: [], sources: null, model: q.get('model') || '', q: q.get('q') || '',
     accountId: '', createMode: q.get('mode') === 'reuse' ? 'reuse_final' : 'remix',
-    busy: '', error: '', dash: null, settings: {},
+    busy: '', error: '', dash: null, settings: {}, dashAccount: q.get('account') || '', dashDate: q.get('date') || '',
   };
   bindHost();
   try {
     await reloadState();
   } catch (e) {
     S.error = errorDetail(e, '抖音运营加载失败');
+    if (e.status === 404) S.error += '（当前工作台进程未加载抖音接口；本轮请用 10117 隔离端口验收）';
   }
   draw();
   onCleanup(() => { ALIVE = () => false; clearTimeout(POLL); HOST = null; });
