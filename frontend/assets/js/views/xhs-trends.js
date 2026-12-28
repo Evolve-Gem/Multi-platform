@@ -88,6 +88,8 @@ function renderIdeas() {
   const acc = (S.accounts || []).find((a) => a.id === S.accountId) || {};
   const modelOpts = S.creative?.model_options || [];
   const selectedId = S.creative?.selected_idea_id || '';
+  const creatorWf = ['official_video', 'student_handbook', 'mom_family', 'story_cards'];
+  const canCreate = acc.workflow === 'phone_compare' || creatorWf.includes(acc.workflow);
   const cards = ideas.map((i, idx) => {
     const isSel = selectedId === i.id;
     const src = (i.source_refs || []).slice(0, 3).map((r) => `<span class="xop-ref">${esc(KIND_LABEL[r.kind] || r.kind || '参考')}：${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noreferrer">${esc(r.title || '原文')}</a>` : esc(r.title || '来源')}</span>`).join('');
@@ -105,11 +107,11 @@ function renderIdeas() {
       ${modelSelect}
       <div class="xop-idea-actions"><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="save-idea">${icon('check')} 保存修改</button>
         <button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="select-idea">${isSel ? '已选用' : '选用此选题'}</button>
-        <button type="button" class="wb-btn wb-btn--primary wb-btn--sm" data-action="to-workflow" ${acc.workflow === 'phone_compare' ? '' : 'disabled'}>${icon('spark')} ${acc.workflow === 'phone_compare' ? '带入制作工作流' : '专属工作流待接入'}</button>
+        <button type="button" class="wb-btn wb-btn--primary wb-btn--sm" data-action="to-workflow" ${canCreate ? '' : 'disabled'}>${icon('spark')} ${acc.workflow === 'phone_compare' ? '带入制作工作流' : (canCreate ? '带入专属工作室' : '专属工作流待接入')}</button>
       </div>
     </article>`;
   }).join('');
-  return `<section class="xop-card xop-ideas" id="xopIdeas"><div class="xop-card-head"><div><h3>AI 候选选题 <span class="xop-count-inline">${ideas.length}</span></h3><small>由 DeepSeek 结合当前账号定位和已选参考生成；编辑后点「保存修改」；选定后可带入制作。${acc.workflow === 'phone_compare' ? '参数对比号会推荐图库真实机型，允许人工修改。' : '该账号的专属内容生产流程待接入，目前只支持保存与管理选题。'}</small></div></div>
+  return `<section class="xop-card xop-ideas" id="xopIdeas"><div class="xop-card-head"><div><h3>AI 候选选题 <span class="xop-count-inline">${ideas.length}</span></h3><small>由 DeepSeek 结合当前账号定位和已选参考生成；编辑后点「保存修改」；选定后可带入制作。${acc.workflow === 'phone_compare' ? '参数对比号会推荐图库真实机型，允许人工修改。' : '带入后先进入对应账号的专属工作室「选题确认」草稿，确认后才开始调用模型。'}</small></div></div>
     <div class="xop-idea-grid">${cards || '<div class="xop-empty">还没有候选选题。在右侧「选题篮」里加入笔记/话题/博主作品，或写一句想法，然后点「AI 生成选题」。</div>'}</div></section>`;
 }
 
@@ -309,7 +311,8 @@ async function onClick(e) {
     if (act === 'to-workflow') {
       const id = el.closest('.xop-idea').dataset.ideaId || '';
       const r = await api(`${OPS}/creative/ideas/${encodeURIComponent(id)}/to-workflow`, { method: 'POST', timeout: 60000 });
-      if (r.work_id) location.hash = '#/xhs/platform?work=' + encodeURIComponent(r.work_id);
+      if (r.route) location.hash = r.route;
+      else if (r.work_id) location.hash = '#/xhs/platform?work=' + encodeURIComponent(r.work_id);
       return;
     }
   } catch (err) { showToast(errorDetail(err, '操作失败'), 'error', 6000); }

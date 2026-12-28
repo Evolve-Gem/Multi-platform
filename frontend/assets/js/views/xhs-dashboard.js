@@ -94,7 +94,7 @@ function renderDetail() {
     <td class="xop-time">${esc(fmtWhen(p.published_at || ''))}</td>
     <td class="xop-num">${numCell(p.likes)}</td><td class="xop-num">${numCell(p.collections)}</td><td class="xop-num">${numCell(p.comments)}</td>
     <td class="xop-num">${numCell(p.shares)}</td><td class="xop-num">${numCell(p.views)}</td>
-    <td>${p.work_id ? `<a class="xop-link" href="#/xhs/platform?work=${encodeURIComponent(p.work_id)}">${icon('folder', 'wb-ico--sm')} 制作记录</a>` : '<span class="xop-muted">无工作台记录</span>'}</td>
+    <td>${p.work_id ? `<a class="xop-link" href="${esc(p.work_url || ('#/xhs/platform?work=' + encodeURIComponent(p.work_id)))}">${icon('folder', 'wb-ico--sm')} 制作记录</a>` : '<span class="xop-muted">无工作台记录</span>'}</td>
   </tr>`).join('');
   return `<div class="xop">
     <div class="xop-backline"><a href="#/xhs/dashboard">← 返回全局看板</a><span>${esc(d.snapshot_date ? ('快照 ' + d.snapshot_date) : '未采集')}</span></div>

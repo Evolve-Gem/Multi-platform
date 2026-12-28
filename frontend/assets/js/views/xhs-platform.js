@@ -106,6 +106,12 @@ export async function renderXhsPlatform(host, ctx) {
     S.accountId = (linkAcc && S.accounts.some((a) => a.id === linkAcc))
       ? linkAcc : (accs.default || (S.accounts[0] && S.accounts[0].id) || '');
     const wanted = String((ctx && ctx.query && ctx.query.get('work')) || '').trim();
+    const curAcc = S.accounts.find((a) => a.id === S.accountId);
+    if (!wanted && curAcc && curAcc.kind === 'business' && curAcc.workflow !== 'phone_compare') {
+      localStorage.setItem('xscAccount', curAcc.id);
+      location.hash = '#/xhs/studio?account=' + encodeURIComponent(curAcc.id);
+      return;
+    }
     if (wanted) {
       try { await loadWork(wanted, false); } catch (e) { S.actionError = errorDetail(e, '作品读取失败'); S.work = null; }
     } else if (S.accountId) {
@@ -179,6 +185,12 @@ async function refreshAccounts() {
 
 async function switchAccount(id) {
   if (!id || id === S.accountId) return;
+  const target = (S.accounts || []).find((a) => a.id === id);
+  if (target && target.kind === 'business' && target.workflow !== 'phone_compare') {
+    localStorage.setItem('xscAccount', id);
+    location.hash = '#/xhs/studio?account=' + encodeURIComponent(id);
+    return;
+  }
   stopLoginPoll();
   clearTimeout(pollTimer);
   S.accountId = id; S.work = null; S.modal = ''; S.selectedNode = 'topic';
@@ -307,11 +319,12 @@ function renderHero() {
   const acc = account();
   const works = S.works.length;
   const canMake = acc.workflow === 'phone_compare';
-  const title = canMake ? '把一篇参数对比笔记从选题做到可审核' : '账号已接入运营台，专属内容工作流待接入';
+  const isBusiness = acc.kind === 'business';
+  const title = canMake ? '把一篇参数对比笔记从选题做到可审核' : '这个账号使用专属内容工作室';
   const sub = canMake
     ? '选择本次要制作的账号：先选热点或选题，再让 AI 读图库真实参数、生成 Seedream 风格图和文案；每一步都看得见，哪里不满意就改哪里。'
-    : '本轮已开放这个账号的配置、数据看板、热点榜单和 AI 选题。其它账号不会套用手机参数对比流程。';
-  const opts = (S.accounts || []).map((a) => `<option value="${esc(a.id)}" ${a.id === S.accountId ? 'selected' : ''}>${esc(a.name)}${a.role_label ? ' · ' + esc(a.role_label) : ''}${a.workflow === 'phone_compare' ? '' : (a.kind === 'business' ? ' · 制作待接入' : ' · 历史账号')}</option>`).join('');
+    : '这个账号不套用手机参数对比流程，请进入它自己的工作室：选题、内容骨架/脚本、配图/配音、排版/成片和审核发布都在那里。';
+  const opts = (S.accounts || []).map((a) => `<option value="${esc(a.id)}" ${a.id === S.accountId ? 'selected' : ''}>${esc(a.name)}${a.role_label ? ' · ' + esc(a.role_label) : ''}${a.workflow === 'phone_compare' ? '' : (a.kind === 'business' ? ' · 专属工作室' : ' · 历史账号')}</option>`).join('');
   return `<section class="xsp-hero">
     <div class="xsp-hero-copy">
       <div class="xsp-eyebrow">${icon('spark', 'wb-ico--sm')} 小红书运营 · 内容工作流 · ${esc(acc.role_label || '')} ${esc(acc.name || '')}</div>
@@ -325,7 +338,7 @@ function renderHero() {
       </div>
       <div class="xsp-hero-btns">
         ${canMake ? `<button type="button" class="wb-btn wb-btn--primary" data-action="start" data-busy="${S.busy === 'start' ? '1' : ''}" ${S.busy === 'start' ? 'disabled' : ''}>${icon('spark')} ${S.busy === 'start' ? '正在创建…' : '开始制作'}</button>
-        <button type="button" class="wb-btn wb-btn--ghost" data-action="manual-open">${icon('doc')} 指定选题</button>` : `<a class="wb-btn wb-btn--ghost" href="#/xhs/trends?account=${encodeURIComponent(S.accountId)}">${icon('topics')} 热点中心</a><a class="wb-btn wb-btn--ghost" href="#/xhs/accounts">${icon('user')} 账号管理</a>`}
+        <button type="button" class="wb-btn wb-btn--ghost" data-action="manual-open">${icon('doc')} 指定选题</button>` : `<a class="wb-btn wb-btn--primary" href="#/xhs/studio?account=${encodeURIComponent(S.accountId)}">${icon('spark')} 进入专属工作室</a><a class="wb-btn wb-btn--ghost" href="#/xhs/trends?account=${encodeURIComponent(S.accountId)}">${icon('topics')} 热点中心</a><a class="wb-btn wb-btn--ghost" href="#/xhs/accounts">${icon('user')} 账号管理</a>`}
         <button type="button" class="wb-btn wb-btn--ghost" data-action="history-open">${icon('folder')} 历史作品${works ? ` <span class="xsp-count">${works}</span>` : ''}</button>
       </div>
       <div class="xsp-hero-meta"><span class="xsp-mcp-dot ${acc.logged_in ? 'is-ok' : 'is-warn'}"></span>${acc.logged_in ? '已绑定真实登录账号' : '未绑定真实账号 · 到「账号管理」扫码'}<span class="xsp-hero-sep">·</span><span>${esc(acc.xhs_id || '账号待绑定')}</span></div>
@@ -336,14 +349,15 @@ function renderHero() {
 function renderWorkflowPending(acc) {
   return `<div class="wb-card xsp-welcome xsp-pending-wf">
     <div class="xsp-welcome-icon">${icon('spark')}</div>
-    <h3>${esc(acc.name || '')} 的专属内容制作流程待接入</h3>
-    <p>这个账号已配好定位、受众、内容方向、关键词和专属提示词；数据看板、热点榜单、AI 候选选题与选题保存管理都已独立可用。本轮不会把手机参数对比工作流强行套到它身上。</p>
+    <h3>${esc(acc.name || '')} 使用自己的专属工作室</h3>
+    <p>这个账号不套用手机参数对比流程。请进入专属工作室：选题、内容骨架/脚本、配图/配音、排版/成片和审核发布都在那里完成。</p>
     <div class="xsp-welcome-actions">
-      <a class="wb-btn wb-btn--primary" href="#/xhs/trends?account=${encodeURIComponent(S.accountId)}">${icon('topics')} 去看这块赛道的热点</a>
+      <a class="wb-btn wb-btn--primary" href="#/xhs/studio?account=${encodeURIComponent(S.accountId)}">${icon('spark')} 进入专属工作室</a>
+      <a class="wb-btn wb-btn--ghost" href="#/xhs/trends?account=${encodeURIComponent(S.accountId)}">${icon('topics')} 去看这块赛道的热点</a>
       <a class="wb-btn wb-btn--ghost" href="#/xhs/dashboard?account=${encodeURIComponent(S.accountId)}">${icon('overview')} 看该账号数据</a>
       <a class="wb-btn wb-btn--ghost" href="#/xhs/accounts">${icon('user')} 编辑账号配置</a>
     </div>
-    <p class="xsp-muted">制作工作流接入后，这里会出现该账号的专属节点和制作入口。当前可以先从热点中心生成并保存选题候选。</p>
+    <p class="xsp-muted">已有专属制作流程，点上面的按钮进入；历史作品数据仍保留在看板和热点中心。</p>
   </div>`;
 }
 
@@ -1185,6 +1199,7 @@ async function onClick(e) {
     }
     if (act === 'topic-use-idea') {
       const r = await api(`${OPS}/creative/ideas/${encodeURIComponent(el.dataset.ideaId || '')}/to-workflow`, { method: 'POST', timeout: 60000 });
+      if (r && r.route && String(r.route).startsWith('#/xhs/studio')) { location.hash = r.route; return; }
       if (r && r.work_id) { await loadWork(r.work_id, true); S.selectedNode = 'topic'; renderAll(); showToast('选题已带入，可确认推荐机型后开始制作', 'ok', 3600); }
       return;
     }

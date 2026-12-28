@@ -4,9 +4,16 @@
 纯 HTML / CSS / 原生 ES modules，没有构建步骤，也没有 npm 依赖。
 
 - 仓库：`Evolve-Gem/Multi-platform`（曾用名 `Evolve-Gem/-`，GitHub 已迁移）
-- 快照时间：2026-12-21 17:10 CST
+- 快照时间：2026-12-28
 - 来源：小黄鱼运营工作区 `workbench/static/`
 - 本仓库**只有前端**：后端 API、数据、任务状态、凭据、素材原图、视频、音频都不在这里。
+
+## 2026-12-28 · 小红书四账号专属内容工作室
+
+- 左侧「小红书运营 → 内容工作流」入口改为 `#/xhs/studio`：顶部五个账号切换，官方号=科技短片工坊、学生号=校园手账工坊、宝妈号=家庭选购指南、情报局=讨论感图文工坊；参数号（阿拍）自动回到原 `#/xhs/platform` 八节点参数对比工作流。
+- 新增文件：`frontend/assets/js/views/xhs-studio.js`（专属工作室视图）、`frontend/assets/xhs-creator.css`（样式）。
+- 修改共用文件：`index.html`（导航入口）、`assets/js/app.js`（新增 xhs-studio 路由；保留 B站 / 公共资源 / 电商 `res-ecommerce` 入口）、`assets/js/views/xhs-platform.js`（非参数号账号跳转专属工作室、兼容旧链接）、`assets/js/views/xhs-trends.js`（热点/AI 候选可带入四个专属工作室草稿）、`assets/js/views/xhs-dashboard.js`（发布记录链接按 work_url 跳转）。
+- 本次仅为本地/隔离验证的前端改动，**未部署生产**；后端 xhs_creator.py / xhs_creator_render.py 不在本仓库。
 
 ## 目录
 
