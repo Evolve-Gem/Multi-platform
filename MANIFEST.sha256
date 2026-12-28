@@ -1,5 +1,6 @@
 1c04f8719805cd05fb769b290af92575b89148d8f0fe8bcc509a317fa8e74bd1  ./assets/app.css
-062710d516f45534cbf05b7903f01497b1d396cbea1ddd27920bb55df72e6d81  ./assets/js/app.js
+1c8173fe0e3bd40474af5f57972b42b21a60a2ed28a3046e17c27d8093b687dc  ./assets/douyin.css
+b9d61ce56a35fc76c975b92750978f5c677920935b0f297811b5b3207cfc30f3  ./assets/js/app.js
 10ee7f456b8155ab50c7c9e64c6ab78a4c266327535c57a0824cb8c69b486b6e  ./assets/js/core.js
 c8ce11612aaa1061ffa2802e040fd238539ef77fb8bd8972a53dacbe06bb6bb4  ./assets/js/frames.js
 d34ef97965d26aa90d92162353481fee6420608500ca7b4831c1077f10ab1436  ./assets/js/views/assets.js
@@ -9,6 +10,7 @@ d34ef97965d26aa90d92162353481fee6420608500ca7b4831c1077f10ab1436  ./assets/js/vi
 7d330bcf2ca017cc9b372df75e054ab7d0eb1e5970eb398432005efa9daa2960  ./assets/js/views/bili-video.js
 7e4f29b15d9c6b970ff6d407ce5b717a31c4412254028b8053f38d6d8aaecec9  ./assets/js/views/char-ui.js
 a285c89cadd9c45653968bdb341962291dbc4d3b07b174f295c92a034f53410e  ./assets/js/views/compare.js
+7e0a0ba073e3f89b0f550a603420fb729b2569184f57109bb1a841dcd7a96c92  ./assets/js/views/douyin.js
 18d1d368e14f9aa0d699c4af6d1bf12e353d0b31c0308b5020c106a7663e52ac  ./assets/js/views/overview.js
 98f5ffb06051362a314a8d1e820a66d5a290d500dc667d0586fa880b13bd56fe  ./assets/js/views/showcase.js
 67ab2dbf08704473072a327f284a4d68989103dc83fb665a51e2ea1eddba73c2  ./assets/js/views/tasks.js
@@ -26,7 +28,7 @@ e5bdfbecd9aa843ac2957b7d791f6c87fff30bc65bf2da5255f66a146a0429f6  ./assets/js/vi
 d7c97721cdf9a327d2258a3200a713c6d2e46fa69036d9d9ae086998f86e98cc  ./gallery-modules/param-compare/module.css
 6f9b8438472a0a628e909d71a5e886531e11a280d32e6ab43e0b5f3c151697f0  ./gallery-modules/param-compare/module.js
 5808207076a866230d188888ac801a50237e79bde987497570acaf251f4b0c2b  ./gallery-modules/param-compare/module.json
-9d0655f40eef63963f6c0bc29a4e0f992580e5039787cb95756cf3d46af2afbc  ./index.html
+d7dd710a5718900a7b6674ae19db4332fc46387f12ee0b0ab224f5cab9b93a6b  ./index.html
 f04cd11b1626367c5b5f182679d23dcbe5150c19e5f93f2c614d9ec2ca5f06aa  ./xiaopi-thumbs/011db0e0d7-p.webp
 8a3d097c52137dccaea04e3bfd649ccd0489c8ba466b1e23cee93fc0ea698b61  ./xiaopi-thumbs/011db0e0d7-t.webp
 c6ac522e17a11811e21eff3be8f2fd838bede4be5a312c0ef4ac622e8b654313  ./xiaopi-thumbs/0c649958d8-p.webp

@@ -8,6 +8,7 @@ import { createFrameShell, legacyUrlFor } from './frames.js';
 import { renderOverview } from './views/overview.js';
 import { renderXhsPlatform } from './views/xhs-platform.js';
 import { renderXhsStudio } from './views/xhs-studio.js';
+import { renderDouyin } from './views/douyin.js';
 import { renderXhsDashboard } from './views/xhs-dashboard.js';
 import { renderXhsTrends } from './views/xhs-trends.js';
 import { renderXhsAccounts } from './views/xhs-accounts.js';
@@ -31,6 +32,10 @@ const VIEW_META = {
   'xhs-accounts': { title: '账号管理', sub: '五个业务账号配置 · 真实登录账号扫码绑定', crumb: '小红书运营 / 账号管理' },
   'xhs-video': { title: '图文视频制作', sub: '机型对比 → 讲解稿 → Seed TTS 3.0 配音 → 四图 + MG 动效成片', crumb: '小红书运营 / 图文视频制作' },
   'xhs-showcase': { title: '3C 首跑 & MG 优化', sub: '3C 号首条试跑（Mate 80 vs Mate 90）· vivo X300 重制新旧对比 · 热词调研', crumb: '小红书运营 / 3C 首跑 & MG 优化' },
+  'douyin-studio': { title: '内容制作', sub: '选飞书原素材 → 真原片混剪 → 改文案/字幕/配音/封面 → 送审', crumb: '抖音运营 / 内容制作' },
+  'douyin-review': { title: '审核与发布', sub: '审核通过不等于发帖授权；逐条确认账号、版本、可见范围和时间', crumb: '抖音运营 / 审核与发布' },
+  'douyin-accounts': { title: '账号管理', sub: '测试身份与官方账号授权状态；隔离测试和真实通道分开', crumb: '抖音运营 / 账号管理' },
+  'douyin-dashboard': { title: '数据看板', sub: '真实数据只认官方接口或人工补录；缺授权就显示待授权', crumb: '抖音运营 / 数据看板' },
   'bili-ip': { title: '虚拟 IP 管理', sub: '小π × 阿尔法 × 贝塔 · B站数字形象：设定、Q版内心OS、声音与资产', crumb: 'B站运营 / 虚拟 IP 管理' },
   'bili-topics': { title: '内容规划', sub: '小π的栏目定位与首批选题 · 拍拍实验室', crumb: 'B站运营 / 内容规划' },
   'bili-video': { title: '视频制作', sub: '小π作品与审核 · 出道 PV 与后续视频', crumb: 'B站运营 / 视频制作' },
@@ -63,6 +68,10 @@ function resolveRoute({ segs, query }) {
   if (s[0] === 'xhs' && (s[1] === 'studio' || s[1] === 'creator')) return { kind: 'xhs-studio', nav: 'xhs-studio', id: s[2] || '' };
   if (s[0] === 'xhs' && s[1] === 'video') return { kind: 'xhs-video', id: s[2] || '', nav: 'xhs-video' };
   if (s[0] === 'xhs' && s[1] === 'showcase') return { kind: 'showcase', nav: 'xhs-video' };
+  if (s[0] === 'douyin') {
+    const tab = ['studio', 'review', 'accounts', 'dashboard'].includes(s[1]) ? s[1] : 'studio';
+    return { kind: `douyin-${tab}`, tab, nav: `douyin-${tab}` };
+  }
   if (s[0] === 'bili') {
     if (s[1] === 'ip') {
       return { kind: 'bili-ip', tab: 'xiaopi', nav: 'bili-ip' };
@@ -221,6 +230,13 @@ async function applyRoute() {
       case 'xhs-studio':
         view.hidden = false;
         refresh = await renderXhsStudio(view, { query: parsed.query, alive });
+        break;
+      case 'douyin-studio':
+      case 'douyin-review':
+      case 'douyin-accounts':
+      case 'douyin-dashboard':
+        view.hidden = false;
+        refresh = await renderDouyin(view, { tab: r.tab, query: parsed.query, alive });
         break;
       case 'bili-ip':
         hostBiliIp.hidden = false;

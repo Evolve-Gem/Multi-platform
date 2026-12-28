@@ -1,0 +1,96 @@
+/* 抖音运营 V1 · 独立样式，仅挂在 #/douyin/* 视图内 */
+.dy-headline { margin-bottom: 14px; }
+.dy-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.dy-tab { display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 999px;
+  border: 1px solid var(--wb-line); background: #fff; color: var(--wb-ink-2); text-decoration: none; font-size: 12.5px; }
+.dy-tab:hover { border-color: var(--wb-accent); color: var(--wb-accent); }
+.dy-tab.is-active { background: var(--wb-accent); color: #fff; border-color: var(--wb-accent); }
+.dy-statusline { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.dy-body { display: flex; flex-direction: column; gap: 16px; }
+.dy-card { padding: 18px 20px; }
+.dy-card .wb-card-title { font-size: 15px; }
+.dy-muted { color: var(--wb-ink-3); font-size: 12px; }
+.dy-sub { margin-left: 10px; color: var(--wb-ink-2); font-weight: 500; font-size: 12.5px; }
+.dy-copy { color: var(--wb-ink-2); line-height: 1.7; font-size: 12.5px; margin-top: 4px; white-space: pre-wrap; }
+.dy-meta { color: var(--wb-ink-3); font-size: 11.5px; line-height: 1.7; margin-top: 4px; }
+.dy-warnline { color: #9a650f; }
+.dy-footnote { color: var(--wb-ink-3); font-size: 11.5px; line-height: 1.75; margin: 12px 0 0; }
+.dy-filter { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin: 14px 0 10px; }
+.dy-filter label { display: flex; flex-direction: column; gap: 4px; color: var(--wb-ink-3); font-size: 11.5px; }
+.dy-identity-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 6px 0 12px; }
+.dy-identity-row label { display: flex; flex-direction: column; gap: 4px; color: var(--wb-ink-3); font-size: 11.5px; }
+.dy-body input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.dy-body select, .dy-body textarea {
+  border: 1px solid var(--wb-line); border-radius: 8px; background: #fff; color: var(--wb-ink);
+  padding: 8px 10px; font: inherit; font-size: 12.5px; box-sizing: border-box; max-width: 100%;
+}
+.dy-body input[type="search"], .dy-body input[type="text"], .dy-body input[type="url"] { min-width: 220px; }
+.dy-body textarea { width: 100%; resize: vertical; line-height: 1.65; }
+.dy-body select { min-width: 120px; }
+.dy-body input:disabled, .dy-body select:disabled, .dy-body textarea:disabled { background: #f7f9f8; color: var(--wb-ink-3); }
+.dy-candlist { display: flex; flex-direction: column; gap: 8px; max-height: 610px; overflow: auto; padding-right: 3px; }
+.dy-cand { display: flex; gap: 14px; justify-content: space-between; align-items: flex-start; border: 1px solid var(--wb-line-soft);
+  border-radius: 12px; padding: 11px 12px; background: #fff; }
+.dy-cand:hover { border-color: var(--wb-accent); }
+.dy-cand-main { min-width: 0; flex: 1; }
+.dy-cand-title { font-size: 13px; }
+.dy-details { margin-top: 12px; border-top: 1px solid var(--wb-line-soft); padding-top: 10px; color: var(--wb-ink-2); font-size: 12px; }
+.dy-details summary { cursor: pointer; }
+.dy-details pre { white-space: pre-wrap; word-break: break-all; background: #f7faf9; border-radius: 8px; padding: 10px; font-size: 11px; }
+.dy-worklink { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 8px 0; color: var(--wb-ink-2); text-decoration: none; border-bottom: 1px solid var(--wb-line-soft); }
+.dy-worklink:hover { color: var(--wb-accent); }
+.dy-preview-grid { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 20px; align-items: start; margin: 14px 0 8px; }
+.dy-video { width: 100%; height: auto; max-height: 520px; border-radius: 12px; background: #07100e; display: block; }
+.dy-cover { width: 100%; height: auto; max-height: 520px; object-fit: contain; border-radius: 12px; display: block; background: #f4f7f5; }
+.dy-side { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.dy-qa { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11.5px; }
+.dy-warnlist { width: 100%; padding: 9px 11px; font-size: 11.5px; line-height: 1.65; }
+.dy-reviewline { font-size: 12px; color: var(--wb-ink-2); line-height: 1.75; }
+.dy-reviewbox { border-top: 1px solid var(--wb-line-soft); padding-top: 12px; margin-top: 8px; }
+.dy-reviewbox textarea { margin: 8px 0; }
+.dy-form { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.dy-form > label { display: flex; flex-direction: column; gap: 4px; color: var(--wb-ink-3); font-size: 11.5px; }
+.dy-form-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.dy-form-row > label { display: flex; flex-direction: column; gap: 4px; color: var(--wb-ink-3); font-size: 11.5px; flex: 1 1 160px; }
+.dy-form-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.dy-confirm { flex-direction: row !important; align-items: flex-start; gap: 8px !important; color: var(--wb-ink-2) !important; font-size: 12.5px !important; line-height: 1.6; }
+.dy-confirm input { margin-top: 2px; }
+.dy-vhistory { margin-top: 14px; border-top: 1px solid var(--wb-line-soft); padding-top: 8px; }
+.dy-vrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 6px 0; font-size: 11.5px; color: var(--wb-ink-2); }
+.dy-vrow.is-current { color: var(--wb-ink); font-weight: 600; }
+.dy-job { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--wb-line-soft); }
+.dy-job:last-child { border-bottom: 0; }
+.dy-job.is-sim { border-left: 3px solid var(--wb-violet); padding-left: 11px; }
+.dy-job-main { min-width: 0; flex: 1; }
+.dy-job-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.dy-joberr { padding: 7px 10px; margin-top: 6px; font-size: 11.5px; }
+.dy-review-layout { display: grid; grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.dy-worklist { display: flex; flex-direction: column; gap: 8px; max-height: 700px; overflow: auto; padding-right: 3px; }
+.dy-workcard { display: block; border: 1px solid var(--wb-line); border-radius: 11px; padding: 10px 12px; color: var(--wb-ink-2); text-decoration: none; background: #fff; }
+.dy-workcard:hover, .dy-workcard.is-active { border-color: var(--wb-accent); background: var(--wb-accent-soft); color: var(--wb-ink); }
+.dy-workcard-top { display: flex; align-items: flex-start; gap: 7px; flex-wrap: wrap; justify-content: space-between; font-size: 12.5px; }
+.dy-summary { color: var(--wb-ink-2); font-size: 12.5px; line-height: 1.65; }
+.dy-review-main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.dy-subhead { font-size: 12px; font-weight: 600; color: var(--wb-ink-2); border-top: 1px solid var(--wb-line-soft); padding-top: 12px; margin-top: 14px; }
+.dy-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.dy-account { border-bottom: 1px solid var(--wb-line-soft); padding: 10px 0; font-size: 12.5px; }
+.dy-checkline { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 12px; color: var(--wb-ink-2); }
+.dy-ok { color: var(--wb-accent); font-weight: 700; }
+.dy-no { color: var(--wb-rose); font-weight: 700; }
+.dy-switch { flex-direction: row !important; align-items: center; gap: 8px !important; color: var(--wb-ink-2) !important; font-size: 12.5px !important; }
+.dy-kpis { display: grid; grid-template-columns: repeat(4, minmax(100px, 1fr)); gap: 10px; margin: 14px 0; }
+.dy-kpi { border: 1px solid var(--wb-line-soft); border-radius: 10px; padding: 10px 12px; background: #fbfdfc; }
+.dy-kpi span { display: block; color: var(--wb-ink-3); font-size: 11px; }
+.dy-kpi strong { display: block; font-size: 20px; margin-top: 3px; font-weight: 650; }
+.dy-import-grid { display: grid; grid-template-columns: repeat(4, minmax(110px, 1fr)); gap: 10px; }
+.dy-import-grid label { display: flex; flex-direction: column; gap: 4px; color: var(--wb-ink-3); font-size: 11px; }
+.dy-empty { color: var(--wb-ink-3); font-size: 12.5px; line-height: 1.8; padding: 18px 0; }
+.dy-body code { background: #eef4f1; padding: 2px 5px; border-radius: 5px; font-size: 11px; }
+
+@media (max-width: 980px) {
+  .dy-preview-grid, .dy-review-layout, .dy-grid2 { grid-template-columns: 1fr; }
+  .dy-kpis { grid-template-columns: repeat(2, minmax(100px, 1fr)); }
+  .dy-cand { flex-direction: column; }
+  .dy-cand .wb-btn { align-self: flex-end; }
+  .dy-import-grid { grid-template-columns: repeat(2, minmax(110px, 1fr)); }
+}

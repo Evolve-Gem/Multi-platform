@@ -8,6 +8,13 @@
 - 来源：小黄鱼运营工作区 `workbench/static/`
 - 本仓库**只有前端**：后端 API、数据、任务状态、凭据、素材原图、视频、音频都不在这里。
 
+## 2026-12-28 · 抖音运营 V1（隔离测试）
+
+- 左侧新增「抖音运营」独立分组：内容制作 `#/douyin/studio`、审核与发布 `#/douyin/review`、账号管理 `#/douyin/accounts`、数据看板 `#/douyin/dashboard`。
+- 新增 `frontend/assets/js/views/douyin.js`、`frontend/assets/douyin.css`；最小修改 `frontend/index.html` 与 `frontend/assets/js/app.js`，保留小红书四账号工作室、B站、公共资源与「电商视频运营」`res-ecommerce` 入口。
+- 页面始终显示通道状态：隔离测试通道的回执明确标「模拟」，真实通道默认关闭、账号待授权；本仓不登录、不绑定、不发布。后端 `douyin.py` / `douyin_render.py` / `douyin_official.py` 与任务库不在本仓。
+- 本次只有本地隔离端口 10117 验证，**未部署线上，也未重启 10000 并行服务**。
+
 ## 2026-12-28 · 小红书四账号专属内容工作室
 
 - 左侧「小红书运营 → 内容工作流」入口改为 `#/xhs/studio`：顶部五个账号切换，官方号=科技短片工坊、学生号=校园手账工坊、宝妈号=家庭选购指南、情报局=讨论感图文工坊；参数号（阿拍）自动回到原 `#/xhs/platform` 八节点参数对比工作流。
