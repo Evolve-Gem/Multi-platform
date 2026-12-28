@@ -316,3 +316,8 @@
 .xsc-phone-row span { font-size: 10.5px; line-height: 1.55; word-break: break-word; }
 .xsc-phone-row .is-left { color: #c8583f; }
 .xsc-phone-row .is-right { color: #137d69; }
+
+/* 阿拍：换对比机型 */
+.xsc-model-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.xsc-model-pick .xsc-field { margin: 4px 0; }
+.xsc-idea .xsc-mini-tags { margin: 4px 0 3px; }

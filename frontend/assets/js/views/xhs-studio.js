@@ -54,7 +54,7 @@ export async function renderXhsStudio(host, ctx) {
   ensureCss();
   S = {
     meta: null, accounts: [], workflows: {}, voices: {}, accountId: '',
-    topics: [], works: [], ideas: [], creative: null, work: null,
+    topics: [], works: [], ideas: [], phoneModels: [], creative: null, work: null,
     selectedNode: '', carousel: 0, showNew: false,
     busy: '', ideaBusy: '', feedback: {}, copyDraft: null,
     manual: { title: '', angle: '', outline: '' },
@@ -91,6 +91,8 @@ export async function renderXhsStudio(host, ctx) {
     S.accountId = aid;
     localStorage.setItem('xscAccount', aid);
     if (wanted) {
+      await loadScopeData(aid);
+      if (!alive) return;
       await loadWork(wanted, false);
     } else {
       await loadScopeData(aid);
@@ -106,16 +108,20 @@ export async function renderXhsStudio(host, ctx) {
 }
 
 async function loadScopeData(id) {
-  const [tp, ws, cr] = await Promise.all([
+  const acc = (S.accounts || []).find((a) => a.id === id) || {};
+  const needPhone = acc.workflow === 'phone_compare';
+  const [tp, ws, cr, pm] = await Promise.all([
     api(`${API}/topics?account_id=${encodeURIComponent(id)}`),
     api(`${API}/works?account_id=${encodeURIComponent(id)}&limit=80`),
     api(`${OPS}/creative?account_id=${encodeURIComponent(id)}`).catch(() => ({ ideas: [], sources: [] })),
+    needPhone ? api(`${API}/phone-models`, { timeout: 30000 }).catch(() => ({ items: [] })) : Promise.resolve({ items: [] }),
   ]);
   if (!alive || S.accountId !== id) return false;
   S.topics = tp.items || [];
   S.works = ws.items || [];
   S.ideas = cr.ideas || [];
   S.creative = cr;
+  if (needPhone) S.phoneModels = pm.items || [];
   return true;
 }
 
@@ -269,14 +275,30 @@ function renderLauncher(openedFromWork) {
     </article>`;
   }).join('') : `<div class="xsc-empty">这个账号还没有可选选题；可以在右侧手动填写，或去热点中心生成 AI 候选。</div>`;
 
-  const ideas = (S.ideas || []).slice(-8).reverse().map((i) => `<div class="xsc-idea">
+  const ideas = (S.ideas || []).slice(-8).reverse().map((i) => {
+    const im = i.models || {};
+    const ml = im.left || {}, mr = im.right || {};
+    const hasPair = !!(ml.model_id && mr.model_id);
+    const canUse = S.accountId !== 'apai' || hasPair;
+    const catalog = {};
+    (S.phoneModels || []).forEach((x) => { catalog[String(x.model_id)] = x; });
+    const qA = ml.model_id ? catalog[String(ml.model_id)] : null;
+    const qB = mr.model_id ? catalog[String(mr.model_id)] : null;
+    const pair = hasPair
+      ? `<div class="xsc-mini-tags"><span class="xsc-mini-tag">将对比：${esc(ml.display || ml.name || ml.model_id)} × ${esc(mr.display || mr.name || mr.model_id)}</span></div>`
+      : (S.accountId === 'apai' ? '<small>未带真实机型：到热点中心改选或重新生成候选后再带入</small>' : '');
+    const weak = (qA && qA.suitable === false) || (qB && qB.suitable === false);
+    return `<div class="xsc-idea">
       <div><strong>${esc(i.title || '')}</strong>
         ${i.angle ? `<p>${esc(short(i.angle, 100))}</p>` : ''}
+        ${pair}
+        ${weak ? '<small>其中一台图库参数偏少，逐条对比会缺项；建议先换机型或重新生成候选。</small>' : ''}
         ${i.reason ? `<small>${esc(short(i.reason, 120))}</small>` : ''}
         <small>${esc(i.engine === 'rule_fallback' ? '规则兜底' : 'DeepSeek')}${i.make_method || i.format ? ' · ' + esc(i.make_method || i.format) : ''}</small>
       </div>
-      <button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="idea-use" data-idea-id="${esc(i.id)}" ${S.busy ? 'disabled' : ''}>带入草稿</button>
-    </div>`).join('');
+      <button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="idea-use" data-idea-id="${esc(i.id)}" ${S.busy || !canUse ? 'disabled' : ''}>带入草稿</button>
+    </div>`;
+  }).join('');
 
   return `<div class="xsc-launch">
     ${openedFromWork ? `<div class="xsc-launch-back"><button type="button" class="wb-btn wb-btn--ghost wb-btn--sm" data-action="close-new">${icon('chevron-left')} 返回当前作品</button><span>正在为「${esc(acc.name)}」新建一条内容</span></div>` : ''}
@@ -632,9 +654,29 @@ function renderPhoneNode(w, key) {
   const rows = (w.analysis || {}).rows || [];
   const dis = !accCanEdit(w) || S.busy;
   if (key === 'models') {
-    return `<p class="xsc-hint">参数对比号只用两款真实图库机型和素材表价格；机型在选题/新建时确定，不在正文中补猜参数。</p>
-      <div class="xsc-plan-products">${models.map((m) => `<div><b>${esc(m.side || '')} · ${esc(m.name || '')}</b><small>${esc(m.condition || '')} · ${esc(m.price_text || '价格未提供')} · 图库 ${esc(m.model_id || '未收录')}</small><p>${esc(m.short || '')}</p></div>`).join('')}</div>
-      <p class="xsc-hint">想换机型：新建作品选带机型的飞书 3C 选题，或用热点中心带真实机型的 AI 候选；旧版自定义机型入口在 <a href="#/xhs/platform?account=apai">参数对比旧页</a>。</p>`;
+    const catalog = S.phoneModels || [];
+    const optionHtml = (side) => {
+      const cur = models.find((m) => m.side === side) || {};
+      const curId = String(cur.model_id || '');
+      let html = '';
+      if (curId && !catalog.some((o) => String(o.model_id) === curId)) {
+        html += `<option value="${esc(curId)}" selected>${esc(cur.name || curId)}（当前）</option>`;
+      }
+      catalog.forEach((o) => {
+        const label = `${o.display || o.name || o.model_id}${o.price_text ? ' · ' + o.price_text : ''}${o.suitable ? '' : ' · 图库参数偏少'}`;
+        html += `<option value="${esc(String(o.model_id))}" ${String(o.model_id) === curId ? 'selected' : ''} ${o.suitable ? '' : 'disabled'}>${esc(label)}</option>`;
+      });
+      if (!html) html = `<option value="${esc(curId)}">${esc(cur.name || '机型列表加载中')}</option>`;
+      return html;
+    };
+    return `<p class="xsc-hint">对比机型直接决定参数页质量。图库主参数少于 8 项的机型不开放选择；换机型会自动重取参数、换成真实产品图、带上对应素材价格，并重写文案与重排（约 10–20 秒）。</p>
+      <div class="xsc-model-pick">
+        <label class="xsc-field"><span>A 机 · 左列</span><select id="xscModelA" ${S.busy ? 'disabled' : ''}>${optionHtml('A')}</select></label>
+        <label class="xsc-field"><span>B 机 · 右列</span><select id="xscModelB" ${S.busy ? 'disabled' : ''}>${optionHtml('B')}</select></label>
+      </div>
+      <div class="xsc-actions"><button type="button" class="wb-btn wb-btn--primary wb-btn--sm" data-action="apply-models" ${S.busy || !accCanEdit(w) || !catalog.length ? 'disabled' : ''}>${icon('refresh')} 应用机型并重算</button></div>
+      <div class="xsc-plan-products">${models.map((m) => `<div><b>${esc(m.side || '')} · ${esc(m.name || '')}</b><small>${esc(m.condition || '成色未提供')} · ${esc(m.price_text || '价格未提供')} · 图库 ${esc(m.model_id || '未收录')}</small><p>${esc(m.short || '')}</p></div>`).join('')}</div>
+      <p class="xsc-hint">换机型只改 A/B 两台真机，不改选题方向；价格按素材日期口径，不编价格。旧版自定义机型入口在 <a href="#/xhs/platform?account=apai">参数对比旧页</a>。</p>`;
   }
   return `<p class="xsc-hint">${key === 'data' ? '从图库只读机型参数，不编造、不使用非公开数据。' : '按影响决策的 8 项关键参数逐条对比；差异不直接等于体验，文案会翻译成按需求选。'}</p>
     ${rows.length ? `<div class="xsc-phone-rows">${rows.map((r) => `<div class="xsc-phone-row"><b>${esc(r.label || r.name || '')}</b><span class="is-left">${esc(r.left || '图库暂未收录')}</span><span class="is-right">${esc(r.right || '图库暂未收录')}</span></div>`).join('')}</div>` : '<div class="xsc-empty">还没有参数对比数据，可重新采集。</div>'}
@@ -809,6 +851,7 @@ function onClick(e) {
   }
   if (act === 'start-work') { startWork(el.dataset.topicId || '', el.dataset.mode || 'draft'); return; }
   if (act === 'manual-start') { manualStart(el.dataset.mode || 'draft'); return; }
+  if (act === 'apply-models') { applyModels(); return; }
   if (act === 'idea-generate') { generateIdeas(); return; }
   if (act === 'idea-use') { useIdea(el.dataset.ideaId || ''); return; }
   if (act === 'start-draft') { startDraft(); return; }
@@ -917,6 +960,29 @@ async function manualStart(mode) {
   } catch (e) {
     S.busy = '';
     showToast(errorDetail(e, '创建作品失败'), 'error', 4600);
+    renderAll();
+  }
+}
+
+async function applyModels() {
+  if (!S.work || S.busy) return;
+  const a = (document.getElementById('xscModelA') || {}).value || '';
+  const b = (document.getElementById('xscModelB') || {}).value || '';
+  if (!a || !b || a === b) { showToast('请选择两款不同的真实机型', 'info'); return; }
+  const cat = {};
+  (S.phoneModels || []).forEach((o) => { cat[String(o.model_id)] = o; });
+  const oa = cat[String(a)] || null, ob = cat[String(b)] || null;
+  if (!oa || !ob) { showToast('机型不在图库真机清单里，请重新加载后再选', 'error', 4200); return; }
+  if (oa.suitable === false || ob.suitable === false) { showToast('选中的机型图库主参数少于 8 项，请换成参数更完整的机型', 'error', 4600); return; }
+  S.busy = 'models'; renderAll();
+  try {
+    const w = await api(`${API}/works/${encodeURIComponent(S.work.id)}/models`, { method: 'POST', timeout: 60000, body: { model_a: a, model_b: b } });
+    S.busy = '';
+    await reloadWorkAfterAction(w);
+    showToast('已换机型，正在重新取参数、换真实产品图、写文案并重排', 'ok', 4200);
+  } catch (e) {
+    S.busy = '';
+    showToast(errorDetail(e, '换机型失败'), 'error', 5600);
     renderAll();
   }
 }
