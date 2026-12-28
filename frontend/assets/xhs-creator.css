@@ -321,3 +321,23 @@
 .xsc-model-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .xsc-model-pick .xsc-field { margin: 4px 0; }
 .xsc-idea .xsc-mini-tags { margin: 4px 0 3px; }
+
+/* 阿拍：最近热点热机 + 全量图库搜索 */
+.xsc-hot-models { border: 1px solid #dceae5; background: linear-gradient(135deg, #f6fbf9, #fffaf2); border-radius: 12px; padding: 10px 11px; margin: 8px 0; }
+.xsc-hot-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 5px; }
+.xsc-hot-head b { font-size: 11.5px; color: #1e3d33; }
+.xsc-hot-head small { font-size: 10px; color: #7b8c85; line-height: 1.55; }
+.xsc-hot-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 8px; }
+.xsc-hot-chip { display: inline-flex; flex-direction: column; gap: 1px; border: 1px solid #cfe5dc; background: #fff; border-radius: 9px; padding: 5px 8px; font-size: 10.5px; color: #24463c; font-weight: 600; line-height: 1.4; }
+.xsc-hot-chip em { font-style: normal; font-weight: 400; color: #7f9189; font-size: 9.5px; }
+.xsc-hot-chip.is-used { opacity: .62; background: #f4f7f5; }
+.xsc-model-search { margin: 8px 0; border-top: 1px dashed #e3ece8; padding-top: 8px; }
+.xsc-search-results { border: 1px solid #e4ede9; border-radius: 10px; padding: 6px 8px; margin: 6px 0; background: #fbfdfc; }
+.xsc-search-results .xsc-hint { margin: 2px 0 4px; }
+.xsc-search-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid #eef3f0; }
+.xsc-search-item:first-of-type { border-top: none; }
+.xsc-search-item > div:first-child { min-width: 0; }
+.xsc-search-item b { display: block; font-size: 11px; color: #21362f; line-height: 1.45; }
+.xsc-search-item small { display: block; font-size: 9.5px; color: #899790; line-height: 1.5; }
+.xsc-search-actions { display: flex; gap: 7px; flex: none; }
+.xsc-search-actions button:disabled { opacity: .4; cursor: not-allowed; }

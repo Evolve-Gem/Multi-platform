@@ -18,10 +18,10 @@ b783f0b7d633263222f11001fc58f357cef61cf3f3e9127495640adf8f855899  ./assets/js/vi
 f0f5617df02306b4b5efb52220fd45eca5c2582a4b0c1897035b2f3942e2292d  ./assets/js/views/xhs-dashboard.js
 d635e62a00f14de2307c899725d1ab358971fd1a774968db97415cc3607bc37d  ./assets/js/views/xhs-ops-shared.js
 e5bdfbecd9aa843ac2957b7d791f6c87fff30bc65bf2da5255f66a146a0429f6  ./assets/js/views/xhs-platform.js
-b8757fa9fc5f82715d8c6d2d5b8a553b6c7427ac5c2c674d9236affab15043fd  ./assets/js/views/xhs-studio.js
+13347e3ac16afbcd91c490c3cc2719b74f26ad0893e996fe35086a868b0987f3  ./assets/js/views/xhs-studio.js
 3c49037ca599d87c08316a702995294716ef792ae84d8f825085af4b60759311  ./assets/js/views/xhs-trends.js
 63110f67d140f5512aae04cdae923723ae6b1ee986179800e23276fd5a084e1d  ./assets/js/views/xhs-video.js
-14a6b87724035f3b9617719e1714bd6cf4bfa3f83db975c46ae25670a6211816  ./assets/xhs-creator.css
+2e42bb81386291afa88d00bb9d520c6b300de9bd76e3ba4af90a906818eb39ce  ./assets/xhs-creator.css
 6e31f34ac5e922736d2e26ab867f471479fa4bd49d761607fcf359029d87abe0  ./assets/xhs-ops.css
 3dd23ce2fc52f0c72f100c26041c06268bc67d5315810e447c939784118446b5  ./assets/xhs-platform.css
 67865200826bd3102e5a8e7ddb95581c77a6ecd5f4cce0a4ccf173fea97b30fd  ./gallery-modules/param-compare/index.html
