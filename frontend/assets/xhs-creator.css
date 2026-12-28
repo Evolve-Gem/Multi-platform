@@ -341,3 +341,16 @@
 .xsc-search-item small { display: block; font-size: 9.5px; color: #899790; line-height: 1.5; }
 .xsc-search-actions { display: flex; gap: 7px; flex: none; }
 .xsc-search-actions button:disabled { opacity: .4; cursor: not-allowed; }
+
+/* 阿拍等账号：审核发布进度 */
+.xsc-pub-progress { border: 1px solid #dceae5; background: #f7fbf9; border-radius: 12px; padding: 12px 12px 10px; margin-top: 8px; }
+.xsc-pub-progress-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: #1e3d33; }
+.xsc-pub-progress-head b { font-size: 12.5px; }
+.xsc-pub-elapsed { margin-left: auto; font-size: 11px; color: #7a8c84; }
+.xsc-pub-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; margin: 10px 0 6px; }
+.xsc-pub-step { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: #93a19b; line-height: 1.5; }
+.xsc-pub-step span { width: 16px; text-align: center; font-size: 10px; color: #aab6b0; }
+.xsc-pub-step.is-done { color: #3d7f6d; }
+.xsc-pub-step.is-current { color: #173e33; font-weight: 700; }
+.xsc-pub-step.is-current span { color: #e07835; }
+.xsc-pub-msg { margin: 4px 0; font-size: 11px; color: #46625a; line-height: 1.65; }

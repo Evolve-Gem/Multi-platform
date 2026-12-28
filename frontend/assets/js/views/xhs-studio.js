@@ -15,6 +15,7 @@ let S = null;
 let HOST = null;
 let alive = true;
 let pollTimer = 0;
+let publishPollTimer = 0;
 let styleInjected = false;
 
 function ensureCss() {
@@ -58,7 +59,7 @@ export async function renderXhsStudio(host, ctx) {
     selectedNode: '', carousel: 0, showNew: false,
     busy: '', ideaBusy: '', feedback: {}, copyDraft: null,
     manual: { title: '', angle: '', outline: '' },
-    newTopicLoading: false, publishing: false, publishError: '', confirmPublish: false, dupCheck: false,
+    newTopicLoading: false, publishing: false, publishStartedAt: 0, publishError: '', confirmPublish: false, dupCheck: false,
   };
   host.onclick = onClick;
   host.oninput = onInput;
@@ -66,6 +67,7 @@ export async function renderXhsStudio(host, ctx) {
   onCleanup(() => {
     alive = false;
     clearTimeout(pollTimer);
+    stopPublishPoll();
     host.onclick = null; host.oninput = null; host.onchange = null;
   });
   host.innerHTML = `<div class="wb-card xsc-loading"><span class="wb-spinner"></span>正在加载专属工作室…</div>`;
@@ -160,6 +162,7 @@ async function loadWork(id, syncHash = true) {
   S.confirmPublish = false;
   S.publishError = '';
   S.dupCheck = false;
+  S.publishStartedAt = 0;
   S.modelSearchQuery = '';
   S.modelSearchResults = [];
   S.modelSearchBusy = false;
@@ -167,6 +170,8 @@ async function loadWork(id, syncHash = true) {
   if (syncHash && w.id) {
     history.replaceState(null, '', `#/xhs/studio?account=${encodeURIComponent(aid)}&work=${encodeURIComponent(w.id)}`);
   }
+  stopPublishPoll();
+  if (publishAttemptInfo(w).active) startPublishPoll();
 }
 
 function resetCopyDraft(w) {
@@ -829,6 +834,50 @@ function renderComposeNode(w) {
     <div class="xsc-actions">${btnRegen('按当前内容重新排版', 'compose', { primary: true })}<span class="xsc-hint">重排不调用外部模型；改文字去卡片节点，换图去「图片素材」。</span></div>`;
 }
 
+function publishAttemptInfo(w) {
+  const last = (w && w.publish && w.publish.last_attempt) || {};
+  const activeStatus = ['submitting', 'publishing', 'verifying'].includes(last.status);
+  const startedMs = Date.parse(last.at || last.started_at || '');
+  const ageMs = isNaN(startedMs) ? 0 : (Date.now() - startedMs);
+  // MCP 发布请求最长 10 分钟；加身份核对/回读，超过 13 分钟仍未落结果就按“状态未知”提示人工核对。
+  const active = activeStatus && w.status !== 'published' && ageMs >= 0 && ageMs < 13 * 60 * 1000;
+  return { last, active, startedMs, stale: activeStatus && !active && w.status !== 'published' };
+}
+
+function publishStageOf(last, publishing) {
+  if (last && last.status === 'verifying') return 'verifying';
+  if (last && last.stage === 'verifying') return 'verifying';
+  if (last && ['submitting', 'publishing'].includes(last.status)) return 'uploading';
+  if (last && last.stage === 'uploading') return 'uploading';
+  if (publishing) return 'preparing';
+  return '';
+}
+
+function stopPublishPoll() {
+  if (publishPollTimer) { clearTimeout(publishPollTimer); publishPollTimer = 0; }
+}
+
+function startPublishPoll() {
+  stopPublishPoll();
+  const tick = async () => {
+    if (!alive || !S || !S.work) { publishPollTimer = 0; return; }
+    const wid = S.work.id;
+    try {
+      const w = await api(`${API}/works/${encodeURIComponent(wid)}`, { timeout: 20000 });
+      if (!alive || !S || !S.work || S.work.id !== wid) { publishPollTimer = 0; return; }
+      S.work = w;
+      renderAll();
+    } catch (_) { /* 发布请求仍在占线程；下一轮再取 */ }
+    if (!alive || !S || !S.work || S.work.id !== wid) { publishPollTimer = 0; return; }
+    if (S.publishing || publishAttemptInfo(S.work).active) {
+      publishPollTimer = setTimeout(tick, 1800);
+    } else {
+      publishPollTimer = 0;
+    }
+  };
+  publishPollTimer = setTimeout(tick, 900);
+}
+
 function renderPublishNode(w) {
   const acc = account();
   const v = w.validation || { ok: false, checks: [], warnings: [] };
@@ -837,12 +886,38 @@ function renderPublishNode(w) {
   const pub = w.publish || {};
   const last = pub.last_attempt || {};
   const published = w.status === 'published' || pub.published_at;
-  const canPublish = w.status === 'ready' && v.ok && acc.logged_in && !S.publishing;
+  const attemptInfo = publishAttemptInfo(w);
+  const active = S.publishing || attemptInfo.active;
+  const canPublish = w.status === 'ready' && v.ok && acc.logged_in && !S.publishing && !attemptInfo.active;
   let action = '';
   if (published) {
     action = `<div class="xsc-published-box"><div class="xsc-published-title">${icon('check')} 已发布</div>
       <div class="xsc-kv"><span>可见范围</span><b>${esc(pub.visibility || '—')}</b><span>发布时间</span><b>${esc(fmtDateTime(pub.published_at))}</b><span>发布账号</span><b>${esc(pub.username || acc.name || '')}${pub.red_id ? '（' + esc(pub.red_id) + '）' : ''}</b><span>note_id</span><b>${esc(pub.note_id || '待回读核对')}</b><span>回读核验</span><b>${pub.verified ? '标题匹配' : (pub.verify_note || '待核对')}</b></div>
       ${pub.url ? `<a class="wb-btn wb-btn--ghost wb-btn--sm" href="${esc(pub.url)}" target="_blank" rel="noopener noreferrer">${icon('external')} 打开小红书笔记</a>` : ''}</div>`;
+  } else if (active) {
+    const stage = publishStageOf(last, S.publishing);
+    const stepDefs = [['preparing', '预检与身份核对'], ['uploading', '上传图片并提交发布'], ['verifying', '回读主页确认笔记'], ['done', '发布完成']];
+    const curIdx = Math.max(0, stepDefs.findIndex((x) => x[0] === stage));
+    const startedMs = attemptInfo.startedMs || S.publishStartedAt || Date.now();
+    const elapsed = Math.max(0, Math.floor((Date.now() - startedMs) / 1000));
+    const elapsedLabel = elapsed >= 60 ? `${Math.floor(elapsed / 60)}分${elapsed % 60}秒` : `${elapsed}秒`;
+    const stageMsg = last.stage_message || ({
+      preparing: '正在预检、核对账号登录与真实小红书号…',
+      uploading: '正在上传图片并提交发布；通常需要 1–3 分钟，请勿重复点击…',
+      verifying: '小红书已接收，正在回读主页核对笔记是否已出现…',
+      done: '',
+    }[stage] || '');
+    const steps = stepDefs.map(([k, label], i) => {
+      const cls = i < curIdx ? 'is-done' : i === curIdx ? 'is-current' : '';
+      const mark = i < curIdx ? '✓' : i === curIdx ? '●' : '○';
+      return `<div class="xsc-pub-step ${cls}"><span>${mark}</span>${esc(label)}</div>`;
+    }).join('');
+    action = `<div class="xsc-pub-progress">
+      <div class="xsc-pub-progress-head"><span class="wb-spinner xsc-spin"></span><b>正在发布，请稍候</b><span class="xsc-pub-elapsed">已等待 ${elapsedLabel}</span></div>
+      <div class="xsc-pub-steps">${steps}</div>
+      <p class="xsc-pub-msg">${esc(stageMsg)}</p>
+      <p class="xsc-hint">发布通常需要 1–3 分钟，网络慢时会更久；页面会自动刷新进度，不需要重复点击。完成后这里会出现笔记链接和回读结果。刷新/重开页面也会继续显示上一次尝试的进度。</p>
+    </div>`;
   } else if (!acc.logged_in) {
     action = `<div class="xsc-login-warn">${icon('alert')} 这个业务账号还没有绑定真实小红书登录。可以继续制作；正式发布前请到 <a href="#/xhs/accounts">账号管理</a> 为该账号扫码绑定。</div>`;
   } else if (w.status !== 'ready') {
@@ -855,9 +930,9 @@ function renderPublishNode(w) {
   } else {
     action = `<div class="xsc-actions"><button type="button" class="wb-btn wb-btn--primary wb-btn--lg" data-action="publish-intent" ${canPublish ? '' : 'disabled'}>${icon('arrow-up-right')} 审核通过，准备发布</button></div>`;
   }
-  const dup = last.status === 'failed' && !published
+  const dup = (last.status === 'failed' || attemptInfo.stale) && !published
     ? `<label class="xsc-check-line"><input type="checkbox" id="xscDupCheck" ${S.dupCheck ? 'checked' : ''} ${S.publishing ? 'disabled' : ''}> 上一次发布状态未知/失败：我已确认上次没有发出去，再重新发布。</label>
-      <div class="xsc-error">${icon('alert', 'wb-ico--sm')} ${esc(last.error || '上一次发布失败')}</div>` : '';
+      <div class="xsc-error">${icon('alert', 'wb-ico--sm')} ${esc(last.error || last.stage_message || '上一次发布失败或超过 13 分钟未返回，请先到小红书确认是否已发出')}</div>` : '';
   return `<p class="xsc-hint">发布永远需要运营人员主动确认；系统只做预检和身份核对（昵称 + 真实小红书号），不会自动发帖。</p>
     <ul class="xsc-checks">${checks}</ul>
     ${warns}
@@ -872,9 +947,9 @@ function onClick(e) {
   const el = e.target.closest('[data-action]');
   if (!el || !HOST || !alive) return;
   const act = el.dataset.action;
-  if (act === 'select-account') { e.preventDefault(); switchAccount(el.dataset.accountId || ''); return; }
+  if (act === 'select-account') { e.preventDefault(); if (S.publishing) { showToast('正在发布中，请等发布结果出来后再切换账号', 'info', 4200); return; } switchAccount(el.dataset.accountId || ''); return; }
   if (act === 'select-node') { S.selectedNode = el.dataset.node || S.selectedNode; renderAll(); return; }
-  if (act === 'open-work') { if (S.busy) return; loadWork(el.dataset.workId || '').then(() => { if (alive) { renderAll(); if (S.work && S.work.status === 'generating') startPoll(); } }).catch((err) => showToast(errorDetail(err, '作品读取失败'), 'error')); return; }
+  if (act === 'open-work') { if (S.busy || S.publishing) { if (S.publishing) showToast('正在发布中，请等发布结果出来后再切换作品', 'info', 4200); return; } loadWork(el.dataset.workId || '').then(() => { if (alive) { renderAll(); if (S.work && S.work.status === 'generating') startPoll(); } }).catch((err) => showToast(errorDetail(err, '作品读取失败'), 'error')); return; }
   if (act === 'new-work') { S.showNew = true; S.busy = ''; renderAll(); return; }
   if (act === 'close-new') { S.showNew = false; renderAll(); return; }
   if (act === 'reload') { renderXhsStudio(HOST, { query: new URLSearchParams(location.hash.split('?')[1] || ''), alive: () => alive }); return; }
@@ -1302,20 +1377,29 @@ function useTitleOption(title) {
 async function doPublish() {
   if (!S.work || S.publishing) return;
   const last = ((S.work.publish || {}).last_attempt) || {};
-  if (last.status === 'failed' && !S.dupCheck) { showToast('请先勾选“已确认上次没有发出去”', 'info'); return; }
-  S.publishing = true; S.publishError = ''; renderAll();
+  const info = publishAttemptInfo(S.work);
+  if (info.active) {
+    showToast('上一次发布还在处理中，页面会自动刷新进度，请稍候', 'info', 4200);
+    startPublishPoll();
+    return;
+  }
+  if ((last.status === 'failed' || info.stale) && !S.dupCheck) { showToast('请先勾选“已确认上次没有发出去”', 'info'); return; }
+  S.publishing = true; S.publishStartedAt = Date.now(); S.publishError = ''; renderAll(); startPublishPoll();
   try {
     const w = await api(`${API}/works/${encodeURIComponent(S.work.id)}/publish`, { method: 'POST', timeout: 620000, body: { confirm: true, visibility: '公开可见' } });
     S.publishing = false; S.confirmPublish = false; S.dupCheck = false;
+    stopPublishPoll();
     S.work = w;
     await loadScopeData(w.account_id);
     renderAll();
     showToast('发布完成，已保存回执', 'ok', 5000);
   } catch (e) {
     S.publishing = false;
+    stopPublishPoll();
     S.publishError = errorDetail(e, '发布失败');
     try { S.work = await api(`${API}/works/${encodeURIComponent(S.work.id)}`, { timeout: 20000 }); } catch (_) {}
     renderAll();
+    if (publishAttemptInfo(S.work).active) startPublishPoll();
     showToast(S.publishError, 'error', 5200);
   }
 }
