@@ -8,6 +8,7 @@ import { createFrameShell, legacyUrlFor } from './frames.js';
 import { renderOverview } from './views/overview.js';
 import { renderXhsPlatform } from './views/xhs-platform.js';
 import { renderXhsStudio } from './views/xhs-studio.js';
+import { renderXhsSeries } from './views/xhs-series.js';
 import { renderDouyin } from './views/douyin.js';
 import { renderXhsDashboard } from './views/xhs-dashboard.js';
 import { renderXhsTrends } from './views/xhs-trends.js';
@@ -29,6 +30,7 @@ const VIEW_META = {
   'xhs-trends': { title: '热点中心', sub: '五赛道关键词样本榜 + 对标博主 + AI 选题', crumb: '小红书运营 / 热点中心' },
   'xhs-platform': { title: '内容工作流', sub: '选账号 → 选题 → 参数对比图 → 文案 → 审核发布', crumb: '小红书运营 / 内容工作流' },
   'xhs-studio': { title: '内容工作流', sub: '五个账号，各做各的内容；选题 → 制作 → 可改可重做 → 审核发布', crumb: '小红书运营 / 内容工作流' },
+  'xhs-series': { title: '系列视频制作', sub: '官方号 · 系列与剧集 · 分镜与逐镜返工 · 系列资产 · 版本与费用', crumb: '小红书运营 / 系列视频制作' },
   'xhs-accounts': { title: '账号管理', sub: '五个业务账号配置 · 真实登录账号扫码绑定', crumb: '小红书运营 / 账号管理' },
   'xhs-video': { title: '图文视频制作', sub: '机型对比 → 讲解稿 → Seed TTS 3.0 配音 → 四图 + MG 动效成片', crumb: '小红书运营 / 图文视频制作' },
   'xhs-showcase': { title: '3C 首跑 & MG 优化', sub: '3C 号首条试跑（Mate 80 vs Mate 90）· vivo X300 重制新旧对比 · 热词调研', crumb: '小红书运营 / 3C 首跑 & MG 优化' },
@@ -66,6 +68,7 @@ function resolveRoute({ segs, query }) {
   if (s[0] === 'xhs' && s[1] === 'accounts') return { kind: 'xhs-accounts', nav: 'xhs-accounts' };
   if (s[0] === 'xhs' && (s[1] === 'platform' || s[1] === 'compare')) return { kind: 'xhs-platform', nav: 'xhs-studio', id: s[2] || '' };
   if (s[0] === 'xhs' && (s[1] === 'studio' || s[1] === 'creator')) return { kind: 'xhs-studio', nav: 'xhs-studio', id: s[2] || '' };
+  if (s[0] === 'xhs' && s[1] === 'series') return { kind: 'xhs-series', nav: 'xhs-series' };
   if (s[0] === 'xhs' && s[1] === 'video') return { kind: 'xhs-video', id: s[2] || '', nav: 'xhs-video' };
   if (s[0] === 'xhs' && s[1] === 'showcase') return { kind: 'showcase', nav: 'xhs-video' };
   if (s[0] === 'douyin') {
@@ -230,6 +233,10 @@ async function applyRoute() {
       case 'xhs-studio':
         view.hidden = false;
         refresh = await renderXhsStudio(view, { query: parsed.query, alive });
+        break;
+      case 'xhs-series':
+        view.hidden = false;
+        refresh = await renderXhsSeries(view, { query: parsed.query, alive });
         break;
       case 'douyin-studio':
       case 'douyin-review':

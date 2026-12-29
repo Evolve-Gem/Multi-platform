@@ -1,0 +1,242 @@
+/* 小红书官方号「系列视频制作」· 独立模块样式，全部作用域 .xss- 前缀 */
+.xss-page {
+  display: grid; grid-template-columns: 286px minmax(0, 1fr); gap: 20px;
+  align-items: start; color: var(--wb-ink);
+}
+.xss-side {
+  position: sticky; top: 0; align-self: start; border-radius: 18px; padding: 20px 14px 16px;
+  color: #edf7f1; background:
+    radial-gradient(80% 50% at 100% 0, rgba(244, 180, 81, .17), transparent 70%),
+    linear-gradient(160deg, #153a31 0%, #10281f 100%);
+  box-shadow: 0 20px 50px -25px rgba(12, 35, 25, .75);
+}
+.xss-side-head { padding: 0 8px 14px; }
+.xss-side-kicker { font-size: 10.5px; letter-spacing: .12em; color: #e9bb7e; font-weight: 700; }
+.xss-side h1 { margin: 5px 0 3px; font: 700 27px/1.2 "Songti SC", SimSun, serif; color: #fff9ef; }
+.xss-side-head p { color: #a7c2b6; font-size: 12.5px; }
+.xss-series-select { display: block; margin: 13px 0 10px; font-size: 12px; color: #bad1c6; }
+.xss-series-select select {
+  display: block; width: 100%; margin-top: 4px; padding: 7px 8px; border-radius: 8px;
+  border: 1px solid rgba(255,255,255,.18); background: #0f2a20; color: #fff;
+}
+.xss-wide-btn { width: 100%; justify-content: center; margin-top: 10px; background: rgba(255,255,255,.07) !important; border-color: rgba(255,255,255,.16) !important; color: #fff8ed !important; }
+.xss-wide-btn:hover { background: rgba(255,255,255,.14) !important; }
+.xss-side-note { padding: 11px 9px 13px; border-top: 1px solid rgba(255,255,255,.1); border-bottom: 1px solid rgba(255,255,255,.1); display: flex; flex-direction: column; gap: 2px; }
+.xss-side-note b { font-size: 13px; color: #f8e9d4; }
+.xss-side-note span { font-size: 11.5px; color: #96b2a6; }
+.xss-ep-list { margin-top: 10px; max-height: 57vh; overflow: auto; padding-right: 3px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent; }
+.xss-ep-item { display: flex; gap: 9px; align-items: flex-start; width: 100%; text-align: left; padding: 8px 8px; border-radius: 10px; color: #d2e3da; transition: background .15s; }
+.xss-ep-item:hover { background: rgba(255,255,255,.07); }
+.xss-ep-item.is-active { background: linear-gradient(90deg, rgba(244, 180, 81, .2), rgba(244, 180, 81, .04)); box-shadow: inset 0 0 0 1px rgba(244, 180, 81, .24); color: #fff9ef; }
+.xss-ep-no { flex: none; width: 26px; font: 600 12px/1.6 var(--wb-mono); color: #d5a66e; }
+.xss-ep-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.xss-ep-body b { font-size: 12.5px; font-weight: 550; line-height: 1.45; }
+.xss-ep-body small { font-size: 10.5px; color: #8faa9e; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
+.xss-ep-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; margin-top: 6px; background: #738b80; }
+.xss-ep-dot--planned { background: #e1b26f; }
+.xss-ep-dot--generating { background: #4cd4b0; box-shadow: 0 0 0 3px rgba(76,212,176,.18); }
+.xss-ep-dot--ready { background: #8ee18e; }
+.xss-ep-dot--failed { background: #f08069; }
+
+.xss-main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.xss-topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 5px 4px 2px; flex-wrap: wrap; }
+.xss-topbar h1 { margin: 3px 0 0; font: 750 29px/1.25 "Songti SC", SimSun, serif; letter-spacing: .01em; }
+.xss-kicker { font-size: 11.5px; color: #a15e3b; font-weight: 650; letter-spacing: .04em; }
+.xss-top-actions { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+.xss-tab { height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 0 13px; border-radius: 10px; font-size: 13px; color: var(--wb-ink-3); border: 1px solid transparent; }
+.xss-tab:hover { background: #fff; color: var(--wb-ink); }
+.xss-tab.is-active { background: #fff; color: #7a3923; border-color: #ead8c9; box-shadow: var(--wb-shadow-sm); font-weight: 650; }
+.xss-tab em { font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 99px; background: #f1e6da; }
+.xss-card { background: #fff; border: 1px solid var(--wb-line); border-radius: 16px; padding: 19px 21px; box-shadow: var(--wb-shadow); }
+.xss-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.xss-card-head h2 { font-size: 15.5px; font-weight: 700; margin: 0 0 4px; }
+.xss-card-head p { font-size: 12.5px; color: var(--wb-ink-3); line-height: 1.65; max-width: 820px; }
+.xss-card .wb-btn--primary { background: #b64e31; box-shadow: 0 6px 16px -9px rgba(182, 78, 49, .7); }
+.xss-card .wb-btn--primary:hover { background: #983c26; }
+.xss-ep-head-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.xss-ep-head h2 { margin: 2px 0 5px; font: 750 28px/1.3 "Songti SC", SimSun, serif; }
+.xss-ep-head p { color: var(--wb-ink-2); font-size: 13.5px; }
+.xss-ep-status { display: flex; align-items: center; gap: 8px; flex: none; flex-wrap: wrap; }
+.xss-ep-status > span:last-child { font-size: 11px; color: #897565; }
+.xss-chip { display: inline-flex; align-items: center; border-radius: 99px; padding: 3px 9px; font-size: 11.5px; font-weight: 650; white-space: nowrap; background: #eef1ed; color: var(--wb-ink-2); }
+.xss-chip--ready { color: #276c48; background: #e7f4ea; }
+.xss-chip--generating { color: #9a5f16; background: #fbf0dc; }
+.xss-chip--failed { color: #a13f32; background: #fbebe8; }
+.xss-chip--planned { color: #2d5e8f; background: #eaf2fb; }
+.xss-script-meta { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--wb-line-soft); font-size: 12px; color: var(--wb-ink-3); }
+.xss-ep-total-cost { margin-top: 7px; padding: 7px 10px; border-radius: 8px; background: #fbf2e8; color: #87523a; font-size: 12px; }
+.xss-ep-total-cost b { font-size: 14px; margin: 0 3px; }
+.xss-ep-total-cost span { color: #ad9480; font-size: 11px; }
+.xss-details { margin-top: 11px; border: 1px solid #e9e2d8; border-radius: 10px; background: #fcfaf7; }
+.xss-details summary { cursor: pointer; padding: 9px 12px; font-size: 12px; color: #765e4c; font-weight: 600; user-select: none; }
+.xss-details[open] summary { border-bottom: 1px solid #eee6da; }
+.xss-script-text { padding: 12px 14px; white-space: pre-wrap; line-height: 1.85; font-size: 13px; color: #4f4338; }
+.xss-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.xss-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; font-size: 11.5px; color: #846f5c; }
+.xss-field > span { font-weight: 600; }
+.xss-field input, .xss-field select, .xss-field textarea {
+  width: 100%; border: 1px solid #e4dace; border-radius: 9px; background: #fffdfa; padding: 8px 10px;
+  font-size: 13px; color: #2d261f; outline: none; transition: border-color .15s, box-shadow .15s;
+}
+.xss-field textarea { resize: vertical; line-height: 1.65; }
+.xss-field input:focus, .xss-field select:focus, .xss-field textarea:focus { border-color: #c08a69; box-shadow: 0 0 0 3px rgba(192, 138, 105, .12); }
+.xss-field input[disabled], .xss-field select[disabled], .xss-field textarea[disabled] { background: #f5f2ed; color: #928878; }
+.xss-field--wide { grid-column: 1 / -1; }
+.xss-range { display: flex; align-items: center; gap: 7px; }
+.xss-range input { width: 100%; }
+.xss-range span { font-size: 12px; color: #9f8f7f; flex: none; }
+.xss-option-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-top: 15px; padding-top: 13px; border-top: 1px dashed #eadfd2; }
+.xss-cost-preview { margin-left: auto; font-size: 12px; color: var(--wb-ink-2); }
+.xss-cost-preview b { color: #9c4527; font-size: 15px; margin: 0 3px; }
+.xss-cost-preview span { color: var(--wb-ink-4); font-size: 11px; }
+.xss-cost-rows { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 8px; color: var(--wb-ink-3); font-size: 11px; }
+.xss-recommend { display: flex; gap: 9px; align-items: flex-start; margin-top: 13px; padding: 10px 12px; border-radius: 10px; background: #f7efe2; color: #6e523b; font-size: 12px; }
+.xss-recommend .wb-ico { color: #b2673e; margin-top: 2px; }
+.xss-recommend b { font-size: 12px; }
+.xss-recommend p { margin-top: 2px; line-height: 1.65; }
+.xss-run-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.xss-run-head > div:first-child { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12.5px; }
+.xss-status-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; padding: 2px 8px; border-radius: 99px; background: #f0eee9; color: #6f665b; }
+.xss-status-pill--running, .xss-status-pill--queued { background: #fbf0dc; color: #985f1d; }
+.xss-status-pill--succeeded { background: #e7f4ea; color: #276c48; }
+.xss-status-pill--failed { background: #fbebe8; color: #a13f32; }
+.xss-run-meta { font-size: 12px; color: var(--wb-ink-3); }
+.xss-run-meta b { color: #554838; }
+.xss-progress-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 13px; }
+.xss-progress-item { border: 1px solid #eee5d9; border-radius: 10px; padding: 8px 10px; background: #fffdfa; min-width: 0; }
+.xss-progress-item--succeeded { background: #f7faf5; border-color: #dce9da; }
+.xss-progress-item--running { background: #fff8ec; border-color: #efd7aa; }
+.xss-progress-item--failed { background: #fdf1ee; border-color: #efc8bf; }
+.xss-progress-top { display: flex; justify-content: space-between; gap: 6px; font-size: 11.5px; color: #6c5f51; }
+.xss-progress-top b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.xss-progress-top span { color: #a09385; flex: none; }
+.xss-progress-state { display: flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 11px; color: #5f7467; }
+.xss-progress-state .wb-spinner { width: 12px; height: 12px; }
+.xss-progress-item small { display: block; margin-top: 2px; font-size: 10px; color: #ac9e8f; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xss-err { color: #b25740; font-weight: 700; margin-left: 3px; }
+.xss-error-banner { margin: 11px 0; padding: 9px 12px; border-radius: 9px; background: #fdf0ed; color: #903f2e; border: 1px solid #f0c8be; font-size: 12px; line-height: 1.65; }
+.xss-run-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 10px; font-size: 11.5px; color: var(--wb-ink-3); }
+.xss-log { padding: 10px 13px; font-size: 11px; line-height: 1.8; color: #706354; }
+.xss-log span { display: inline-block; width: 126px; color: #ac9c8b; }
+.xss-empty-line { padding: 10px 0; color: var(--wb-ink-3); font-size: 12.5px; }
+.xss-empty-panel { padding: 22px 16px; text-align: center; color: var(--wb-ink-3); background: #fcfaf7; border: 1px dashed #e8dccf; border-radius: 12px; font-size: 13px; }
+.xss-empty { padding: 28px 26px 30px; border-radius: 18px; background: linear-gradient(130deg, #fff9ee, #fff); border: 1px solid #eedfcf; margin-bottom: 16px; }
+.xss-empty-mark { width: 46px; height: 46px; border-radius: 13px; background: #f3e3d3; color: #a75132; display: grid; place-items: center; margin-bottom: 12px; }
+.xss-empty-mark .wb-ico { width: 25px; height: 25px; }
+.xss-empty h2 { font: 750 26px/1.3 "Songti SC", SimSun, serif; margin-bottom: 7px; }
+.xss-empty p { color: #735f4e; max-width: 760px; line-height: 1.75; }
+.xss-empty ul { margin-top: 12px; color: #746252; font-size: 12.5px; line-height: 2; }
+.xss-empty li::before { content: "· "; color: #b05232; font-weight: 800; }
+.xss-shot-list { display: flex; flex-direction: column; gap: 12px; }
+.xss-shot { border: 1px solid #eadfd3; border-radius: 13px; padding: 13px 15px 11px; background: #fffdf9; }
+.xss-shot.is-locked { background: #faf6ef; }
+.xss-shot-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.xss-shot-title { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
+.xss-shot-no { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 8px; background: #f2e2d1; color: #9e4d2f; font: 700 12px/1 var(--wb-mono); }
+.xss-shot-title b { font-size: 13.5px; }
+.xss-kind { font-size: 10.5px; padding: 2px 7px; border-radius: 99px; background: #f1ece4; color: #7b6959; white-space: nowrap; }
+.xss-take-tag { font-size: 10.5px; padding: 2px 7px; border-radius: 99px; background: #e8f2e7; color: #456b4c; }
+.xss-take-tag--none { background: #f5eee6; color: #a58b76; }
+.xss-shot-stages { display: flex; gap: 4px; flex-wrap: wrap; }
+.xss-mini-stage { font-size: 10px; padding: 2px 6px; border-radius: 99px; background: #f0ede8; color: #8a7868; }
+.xss-mini-stage--succeeded { background: #e6f1e6; color: #426a47; }
+.xss-mini-stage--running { background: #fbf0dc; color: #975d19; }
+.xss-mini-stage--failed { background: #fbe9e4; color: #a1402d; }
+.xss-shot-tools { display: flex; gap: 7px; align-items: center; }
+.xss-duration-chip { font-size: 11px; color: #8d7a68; background: #f7f0e6; padding: 3px 7px; border-radius: 6px; }
+.xss-shot-preview { display: flex; align-items: flex-start; gap: 10px; margin: 10px 0 2px; }
+.xss-shot-preview video { width: 112px; height: 199px; object-fit: cover; border-radius: 9px; background: #111; }
+.xss-shot-preview audio { width: 100%; max-width: 270px; height: 30px; }
+.xss-shot-preview > span { font-size: 10.5px; color: #a39485; margin-top: 2px; }
+.xss-shot-main { display: grid; grid-template-columns: 1.1fr .8fr .9fr; gap: 9px 11px; margin-top: 11px; }
+.xss-shot-main .xss-field--wide { grid-column: 1 / -1; }
+.xss-shot-main .xss-field--label, .xss-shot-main .xss-field--kind, .xss-shot-main .xss-field--model { min-width: 0; }
+.xss-shot-voice-note { grid-column: 1 / -1; font-size: 11px; color: #998776; margin: -3px 0 0; }
+.xss-adv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; padding: 12px 13px 4px; }
+.xss-shot.is-locked .xss-details { opacity: .8; }
+.xss-shot-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px dashed #eee2d5; margin-top: 11px; padding-top: 10px; font-size: 11px; color: #9b8978; }
+.xss-grow { flex: 1; }
+.xss-version-preview { display: grid; grid-template-columns: 256px minmax(0, 1fr); gap: 20px; align-items: start; }
+.xss-version-video video { width: 100%; aspect-ratio: 9 / 16; border-radius: 12px; background: #000; display: block; }
+.xss-version-info { padding: 3px 0; }
+.xss-version-title { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; }
+.xss-version-title b { font-size: 17px; color: #5f4a38; }
+.xss-current { font-size: 11px; padding: 3px 8px; border-radius: 99px; background: #e6f2e6; color: #3e6d44; }
+.xss-oldver { font-size: 11px; padding: 3px 8px; border-radius: 99px; background: #f4eee5; color: #927b65; }
+.xss-kv { display: flex; gap: 14px; padding: 7px 0; border-bottom: 1px solid #f1e9df; font-size: 12px; }
+.xss-kv span { color: #9c8a79; flex: none; width: 104px; }
+.xss-kv b { color: #5e4f41; font-weight: 550; }
+.xss-version-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.xss-version-list { margin-top: 16px; border-top: 1px solid #f0e7dc; padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.xss-version-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 8px 10px; border-radius: 9px; background: #fcfaf7; border: 1px solid transparent; }
+.xss-version-row.is-picked { border-color: #ead9c9; background: #fbf5ee; }
+.xss-version-row > div:first-child { display: flex; flex-direction: column; gap: 2px; }
+.xss-version-row b { font-size: 12px; color: #5d4c3c; }
+.xss-version-row span { font-size: 11px; color: #9d8b7a; }
+.xss-version-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.xss-import-card { margin-top: 4px; }
+.xss-import-tools { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.xss-file-btn { position: relative; overflow: hidden; cursor: pointer; }
+.xss-file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.xss-inline-field { flex-direction: row; align-items: center; gap: 8px; }
+.xss-inline-field input { width: 290px; }
+.xss-import-text { width: 100%; min-height: 280px; border: 1px solid #e4d8ca; border-radius: 11px; padding: 12px 14px; background: #fffdfa; line-height: 1.75; font-size: 13px; resize: vertical; }
+.xss-import-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+.xss-import-foot > span { color: var(--wb-ink-3); font-size: 11.5px; max-width: 760px; }
+.xss-asset-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+.xss-asset { border: 1px solid #eadfd2; border-radius: 12px; overflow: hidden; background: #fffdf9; display: flex; flex-direction: column; }
+.xss-asset-preview { height: 160px; background: #f1e9dd; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.xss-asset-img { width: 100%; height: 100%; object-fit: cover; }
+.xss-asset-video { width: 100%; height: 100%; object-fit: contain; background: #17110d; }
+.xss-asset-fileicon { display: flex; flex-direction: column; align-items: center; gap: 7px; color: #876f59; font-size: 11px; padding: 12px; text-align: center; }
+.xss-asset-fileicon .wb-ico { width: 34px; height: 34px; }
+.xss-asset-meta { padding: 10px 11px 11px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.xss-asset-name { display: flex; align-items: flex-start; gap: 6px; justify-content: space-between; }
+.xss-asset-name b { font-size: 12.5px; line-height: 1.45; }
+.xss-asset-desc { font-size: 11.5px; color: #917f6e; line-height: 1.55; }
+.xss-asset-foot { font-size: 10.5px; color: #b1a090; word-break: break-all; }
+.xss-asset-actions { margin-top: auto; padding-top: 6px; }
+.xss-replace { position: relative; display: inline-flex; align-items: center; font-size: 11px; color: #9f4a2d; cursor: pointer; text-decoration: underline dotted; overflow: hidden; }
+.xss-replace input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.xss-upload-row { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid #f0e6da; }
+.xss-upload-row .xss-field { min-width: 150px; }
+.xss-field--file input { padding: 6px; background: #fff; }
+.xss-upload-row .xss-field--wide { flex: 1; min-width: 180px; }
+.xss-loading { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 220px; color: var(--wb-ink-3); }
+.xss-empty .xss-empty-mark { display: grid; }
+.xss-busy .xss-shot-list { opacity: .78; }
+.xss-page--import .xss-main { max-width: 1000px; }
+.xss-checks { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
+.xss-page .wb-btn { justify-content: center; }
+.xss-page .wb-btn--ghost { background: #fffdf9; border-color: #e6d9cb; color: #6d5948; }
+.xss-page .wb-btn--ghost:hover { background: #fff; border-color: #cfb59d; }
+.xss-page .wb-btn[disabled] { opacity: .5; pointer-events: none; }
+.xss-field input[type="number"] { font-variant-numeric: tabular-nums; }
+.xss-error-banner .wb-ico { vertical-align: -3px; }
+@media (max-width: 1040px) {
+  .xss-page { grid-template-columns: 238px minmax(0, 1fr); gap: 14px; }
+  .xss-side { padding: 16px 10px 12px; }
+  .xss-side h1 { font-size: 23px; }
+  .xss-form-grid, .xss-adv-grid { grid-template-columns: 1fr; }
+  .xss-shot-main { grid-template-columns: 1fr 1fr; }
+  .xss-shot-main .xss-field--wide { grid-column: 1 / -1; }
+  .xss-progress-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .xss-asset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .xss-page { display: block; }
+  .xss-side { position: static; margin-bottom: 15px; }
+  .xss-ep-list { max-height: none; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+  .xss-card { padding: 15px 14px; }
+  .xss-version-preview { grid-template-columns: 1fr; }
+  .xss-version-video { max-width: 240px; }
+  .xss-progress-grid, .xss-asset-grid { grid-template-columns: 1fr; }
+  .xss-shot-main { grid-template-columns: 1fr; }
+  .xss-shot-main .xss-field--wide { grid-column: auto; }
+  .xss-cost-preview { margin-left: 0; }
+  .xss-topbar h1 { font-size: 24px; }
+  .xss-ep-head-top { flex-direction: column; }
+  .xss-ep-status { align-items: flex-start; }
+  .xss-inline-field { flex-direction: column; align-items: flex-start; }
+  .xss-inline-field input { width: 100%; }
+}
